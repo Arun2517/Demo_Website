@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create viral clips · ReelMint</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#121216',
+            surfaceHover: '#18181d',
+            borderSubtle: '#27272a',
+            accent: '#7c3aed',
+            accentHover: '#6d28d9',
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .hero-glow {
+      background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(124, 58, 237, 0.18), transparent 70%);
+    }
+    @keyframes meshMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .sim-video-bg {
+      background: linear-gradient(135deg, #1e1b4b, #312e81, #0f172a, #4c1d95);
+      background-size: 300% 300%;
+      animation: meshMove 10s ease infinite;
+    }
+    .sim-video-bg-paused {
+      animation-play-state: paused;
+    }
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      animation: pulseBar 0.8s ease-in-out infinite;
+    }
+    .tpl-hormozi {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      text-shadow: 0 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+    }
+    .tpl-minimal {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: rgba(9, 9, 11, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .tpl-neon {
+      font-weight: 800;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(124, 58, 237, 0.9), 0 0 24px rgba(124, 58, 237, 0.6);
+    }
+    .tpl-podcast {
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border-left: 3px solid #7c3aed;
+    }
+    .tpl-cinematic {
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian text-zinc-100 antialiased selection:bg-accent/40 selection:text-white">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-borderSubtle bg-obsidian/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <button onclick="switchTab('create')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-600/25 group-hover:scale-105 transition-transform">
+          <i data-lucide="scissors" class="w-4 h-4 text-white"></i>
+        </div>
+        <span class="text-base font-extrabold tracking-tight text-white">Reel<span class="text-violet-400">Mint</span></span>
+      </button>
+
+      <!-- Center Navigation -->
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-surface border border-borderSubtle">
+        <button id="nav-create" onclick="switchTab('create')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-zinc-800 text-white">
+          Create Clips
+        </button>
+        <button id="nav-templates" onclick="switchTab('templates')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all text-zinc-400 hover:text-white">
+          Templates
+        </button>
+        <button id="nav-myclips" onclick="switchTab('myclips')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all text-zinc-400 hover:text-white flex items-center gap-2">
+          My Clips
+          <span id="myclips-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-violet-600/20 text-violet-300 border border-violet-500/30">0</span>
+        </button>
+        <button id="nav-pricing" onclick="switchTab('pricing')" class="nav-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all text-zinc-400 hover:text-white">
+          Pricing
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2.5">
+        <div id="cloud-sync-pill" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-borderSubtle text-[11px] font-medium text-zinc-400" title="Workspace save status">
+          <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="cloud-sync-text">Studio Ready</span>
+        </div>
+        <div id="credits-pill" onclick="openCheckoutModal('starter150')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-amber-500/40 text-xs font-semibold text-amber-300 cursor-pointer hover:border-violet-500/50 transition-colors" title="Click to unlock 60 mins for ₹150">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="header-credits-label">0 mins · ₹150</span>
+        </div>
+        <button id="header-upgrade-btn" onclick="openCheckoutModal('starter150')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 shadow-lg shadow-violet-600/20 transition-all">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span id="header-plan-label">60 Mins · ₹150</span>
+        </button>
+        <div id="user-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-borderSubtle text-xs font-medium text-zinc-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="user-email-label">creator@reelmint.in</span>
+          <button onclick="signOut()" class="ml-1 text-zinc-400 hover:text-white" title="Sign out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <button id="signin-btn" onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-sm font-medium text-zinc-200 transition-colors">
+          Sign In
+        </button>
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-surface border border-borderSubtle text-zinc-300 hover:text-white">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-borderSubtle bg-surface px-4 py-3 space-y-1">
+      <button onclick="switchTab('create'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-200 hover:bg-zinc-800">Create Clips</button>
+      <button onclick="switchTab('templates'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-200 hover:bg-zinc-800">Templates</button>
+      <button onclick="switchTab('myclips'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-200 hover:bg-zinc-800 flex items-center justify-between">
+        <span>My Clips</span>
+        <span id="myclips-badge-mobile" class="px-2 py-0.5 text-xs font-bold rounded-full bg-violet-600/20 text-violet-300">0</span>
+      </button>
+      <button onclick="switchTab('pricing'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-zinc-200 hover:bg-zinc-800">Pricing</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: CREATE CLIPS (HERO + ANALYZING + STUDIO)           -->
+    <!-- ========================================================= -->
+    <section id="tab-create" class="flex-1 flex flex-col">
+
+      <!-- 1A. HERO VIEW -->
+      <div id="view-hero" class="hero-glow flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-14 sm:py-20">
+        <div class="max-w-3xl w-full text-center space-y-6 animate-fade-in">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-300">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Launch Offer: 60 Mins + 1080p No-Watermark Export for ₹150</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+            Turn long YouTube videos into <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">viral vertical clips</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
+            Paste any YouTube link and preview AI-picked viral hooks for free. Ready to post? Unlock 60 minutes of 1080p HD rendering for just ₹150 flat.
+          </p>
+
+          <!-- YouTube URL Form -->
+          <form onsubmit="handleUrlSubmit(event)" class="max-w-2xl mx-auto mt-6">
+            <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-surface border border-borderSubtle focus-within:border-violet-500 shadow-2xl shadow-black/50 transition-colors">
+              <div class="flex-1 flex items-center gap-2.5 px-3">
+                <i data-lucide="link" class="w-4 h-4 text-zinc-500 shrink-0"></i>
+                <input
+                  id="youtube-url-input"
+                  type="text"
+                  placeholder="Paste a YouTube URL (e.g., https://youtube.com/watch?v=...)"
+                  class="w-full py-2.5 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+                />
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-accent hover:bg-accentHover text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-600/25 transition-all shrink-0">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Preview Clips Free</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Sample Video Quick-Start Chips -->
+          <div class="pt-2">
+            <p class="text-xs text-zinc-500 mb-3">Try a sample video instantly — no signup required</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button onclick="loadSample('founder')" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 transition-all">
+                <span>🎙️</span> Tech Founder Podcast
+              </button>
+              <button onclick="loadSample('ai')" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 transition-all">
+                <span>🤖</span> AI Agents Masterclass
+              </button>
+              <button onclick="loadSample('street')" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-300 hover:text-white flex items-center gap-1.5 transition-all">
+                <span>🎬</span> Street Interview Highlights
+              </button>
+            </div>
+          </div>
+
+          <!-- High-Converting ₹150 Starter Creator Pass Banner -->
+          <div class="max-w-2xl mx-auto mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-violet-600/15 to-indigo-600/10 border border-emerald-500/35 text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl shadow-black/30">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">Starter Creator Pass</span>
+                <span class="text-[11px] text-zinc-400 line-through">₹299</span>
+                <span class="text-xs font-bold text-emerald-400">50% OFF</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Get 60 Credit Mins (~20 Viral Reels) for just ₹150</h3>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-300">
+                <span class="flex items-center gap-1"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> 1080p HD • No Watermark</span>
+                <span class="flex items-center gap-1"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> All 5 Caption Styles</span>
+                <span class="flex items-center gap-1"><i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> Credits Never Expire</span>
+              </div>
+            </div>
+            <button type="button" onclick="openCheckoutModal('starter150')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all shrink-0 flex items-center justify-center gap-1.5">
+              <span>Unlock for ₹150</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Social Proof Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-1 text-xs text-zinc-400">
+            <span class="flex items-center gap-1.5"><span class="text-amber-400">★★★★★</span> 4.9/5 by 12,400+ Indian creators</span>
+            <span class="hidden sm:inline text-zinc-700">•</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="indian-rupee" class="w-3.5 h-3.5 text-emerald-400"></i> Only ₹2.50 / min (GST incl.)</span>
+            <span class="hidden sm:inline text-zinc-700">•</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-violet-400"></i> Instant GPay / PhonePe / UPI</span>
+          </div>
+        </div>
+
+        <!-- Hero Caption Templates Preview -->
+        <div class="max-w-5xl w-full mt-16">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-zinc-300 uppercase tracking-wider">Popular Caption Styles</h2>
+            <button onclick="switchTab('templates')" class="text-xs font-semibold text-violet-400 hover:text-violet-300">Explore all →</button>
+          </div>
+          <div id="hero-templates-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B. ANALYZING PIPELINE VIEW -->
+      <div id="view-analyzing" class="hidden flex-1 flex items-center justify-center px-4 py-16">
+        <div class="max-w-md w-full p-7 rounded-2xl bg-surface border border-borderSubtle shadow-2xl space-y-6 animate-fade-in">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-400">
+              <i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-white">Analyzing Video...</h2>
+              <p id="analyzing-video-name" class="text-xs text-zinc-400 truncate">Loading source...</p>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+            <div id="analysis-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-emerald-400 transition-all duration-300" style="width: 12%"></div>
+          </div>
+
+          <div id="analysis-steps" class="space-y-3">
+            <div class="analysis-step flex items-center gap-3 text-sm text-zinc-500">
+              <span class="step-icon w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-[10px]">1</span>
+              <span>Fetching video stream &amp; audio track</span>
+            </div>
+            <div class="analysis-step flex items-center gap-3 text-sm text-zinc-500">
+              <span class="step-icon w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-[10px]">2</span>
+              <span>Transcribing speech with word-level timestamps</span>
+            </div>
+            <div class="analysis-step flex items-center gap-3 text-sm text-zinc-500">
+              <span class="step-icon w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-[10px]">3</span>
+              <span>Scoring viral hooks &amp; retention peaks</span>
+            </div>
+            <div class="analysis-step flex items-center gap-3 text-sm text-zinc-500">
+              <span class="step-icon w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-[10px]">4</span>
+              <span>Preparing 9:16 active-speaker reframe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C. INTERACTIVE STUDIO WORKSPACE -->
+      <div id="view-studio" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 animate-fade-in">
+        <!-- Studio Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="resetToHero()" class="p-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-zinc-400 hover:text-white transition-colors" title="New Video">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div class="min-w-0">
+              <h2 id="studio-video-title" class="text-sm sm:text-base font-bold text-white truncate">Video Title</h2>
+              <div class="flex items-center gap-2 text-xs text-zinc-400">
+                <span id="studio-video-duration" class="font-mono">00:00</span>
+                <span>•</span>
+                <span id="studio-moments-count" class="text-emerald-400 font-medium">5 best moments found</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="openCustomMomentModal()" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5 text-violet-400"></i>
+            <span>Add Custom Moment</span>
+          </button>
+        </div>
+
+        <!-- 2-Column Studio Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Source Video + AI Moments -->
+          <div class="lg:col-span-7 space-y-5">
+            <div id="source-player-container" class="aspect-video w-full rounded-2xl overflow-hidden bg-surface border border-borderSubtle">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">AI-Detected Viral Moments</h3>
+                <span class="text-xs text-zinc-400">Click a card to preview • Edit transcript live</span>
+              </div>
+              <div id="moments-list" class="space-y-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live 9:16 Vertical Preview & Style Controls -->
+          <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+            <div class="p-5 rounded-2xl bg-surface border border-borderSubtle space-y-5">
+              <!-- Live Vertical Preview Canvas -->
+              <div class="flex flex-col items-center">
+                <div id="vertical-frame" class="w-full max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden border border-zinc-700 bg-obsidian relative flex flex-col shadow-2xl">
+                  <!-- Visual Layer -->
+                  <div id="preview-visual-layer" class="flex-1 sim-video-bg relative flex flex-col items-center justify-center p-4">
+                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                      <span id="reframe-badge" class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Auto-Reframe
+                      </span>
+                      <span id="preview-ratio-badge" class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur text-[10px] font-mono text-zinc-200">9:16</span>
+                    </div>
+                    <!-- Speaker Avatar / Equalizer -->
+                    <div class="flex items-end gap-1 h-8 opacity-75">
+                      <span class="eq-bar w-1.5 h-full bg-white/80 rounded-full" style="animation-delay:0s"></span>
+                      <span class="eq-bar w-1.5 h-full bg-violet-300 rounded-full" style="animation-delay:0.15s"></span>
+                      <span class="eq-bar w-1.5 h-full bg-white/80 rounded-full" style="animation-delay:0.3s"></span>
+                      <span class="eq-bar w-1.5 h-full bg-violet-300 rounded-full" style="animation-delay:0.45s"></span>
+                    </div>
+                  </div>
+                  <!-- Optional Split Bottom Pane -->
+                  <div id="layout-bottom-pane" class="hidden h-1/2 bg-zinc-900 border-t border-zinc-700 flex items-center justify-center p-3">
+                    <span id="bottom-pane-label" class="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
+                      <i data-lucide="users" class="w-4 h-4"></i> Speaker B
+                    </span>
+                  </div>
+                  <!-- Live Karaoke Caption Overlay -->
+                  <div id="caption-overlay-wrapper" class="absolute left-3 right-3 bottom-14 pointer-events-none flex justify-center">
+                    <div id="caption-box" class="text-center text-base leading-snug px-2 tpl-hormozi"></div>
+                  </div>
+                </div>
+
+                <!-- Playback Controls -->
+                <div class="w-full max-w-[260px] mt-3 flex items-center gap-2.5">
+                  <button id="preview-play-btn" onclick="togglePreviewPlay()" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="pause" class="w-4 h-4"></i>
+                  </button>
+                  <input id="preview-scrubber" type="range" min="0" max="100" value="0" oninput="scrubPreview(this.value)" class="flex-1 accent-violet-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer" />
+                  <span class="text-[11px] font-mono text-zinc-400 shrink-0">
+                    <span id="preview-time-display">00:00</span> / <span id="preview-duration-label">00:45</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Style Controls -->
+              <div class="space-y-4 pt-3 border-t border-borderSubtle">
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-400 mb-2">Caption Template</label>
+                  <div id="studio-template-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Aspect Ratio</label>
+                    <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-obsidian border border-borderSubtle">
+                      <button onclick="updateStudioStyle('ratio','9:16')" data-ratio="9:16" class="ratio-btn py-1 rounded-lg text-[11px] font-medium bg-zinc-800 text-white">9:16</button>
+                      <button onclick="updateStudioStyle('ratio','1:1')" data-ratio="1:1" class="ratio-btn py-1 rounded-lg text-[11px] font-medium text-zinc-400">1:1</button>
+                      <button onclick="updateStudioStyle('ratio','4:5')" data-ratio="4:5" class="ratio-btn py-1 rounded-lg text-[11px] font-medium text-zinc-400">4:5</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Caption Position</label>
+                    <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-obsidian border border-borderSubtle">
+                      <button onclick="updateStudioStyle('position','top')" data-pos="top" class="pos-btn py-1 rounded-lg text-[11px] font-medium text-zinc-400">Top</button>
+                      <button onclick="updateStudioStyle('position','middle')" data-pos="middle" class="pos-btn py-1 rounded-lg text-[11px] font-medium text-zinc-400">Mid</button>
+                      <button onclick="updateStudioStyle('position','bottom')" data-pos="bottom" class="pos-btn py-1 rounded-lg text-[11px] font-medium bg-zinc-800 text-white">Bot</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Highlight Color</label>
+                    <div id="color-swatches" class="flex items-center gap-2">
+                      <button onclick="updateStudioStyle('color','#facc15')" data-color="#facc15" class="w-6 h-6 rounded-full bg-yellow-400"></button>
+                      <button onclick="updateStudioStyle('color','#38bdf8')" data-color="#38bdf8" class="w-6 h-6 rounded-full bg-sky-400"></button>
+                      <button onclick="updateStudioStyle('color','#a855f7')" data-color="#a855f7" class="w-6 h-6 rounded-full bg-purple-500"></button>
+                      <button onclick="updateStudioStyle('color','#10b981')" data-color="#10b981" class="w-6 h-6 rounded-full bg-emerald-500"></button>
+                      <button onclick="updateStudioStyle('color','#f43f5e')" data-color="#f43f5e" class="w-6 h-6 rounded-full bg-rose-500"></button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Layout</label>
+                    <select onchange="updateStudioStyle('layout', this.value)" class="px-3 py-1.5 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white focus:outline-none">
+                      <option value="full">Full Vertical</option>
+                      <option value="dual">Dual Speaker Split</option>
+                      <option value="gameplay">Split + Gameplay</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 pt-2 border-t border-borderSubtle text-xs text-zinc-300">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked onchange="updateStudioStyle('reframe', this.checked)" class="accent-violet-600 rounded" />
+                    <span>Auto-Reframe Speaker</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" onchange="updateStudioStyle('removeFillers', this.checked)" class="accent-violet-600 rounded" />
+                    <span>Remove "um/uh/like"</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Render Bar -->
+        <div class="fixed bottom-0 left-0 right-0 z-30 border-t border-borderSubtle bg-obsidian/90 backdrop-blur-md px-4 py-3">
+          <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="picked-count-badge" class="w-7 h-7 rounded-lg bg-violet-600/20 border border-violet-500/30 text-violet-300 text-xs font-bold flex items-center justify-center">3</span>
+              <div class="text-xs sm:text-sm">
+                <span class="font-semibold text-white"><span id="picked-count-text">3 moments</span> selected</span>
+                <span class="hidden sm:inline text-zinc-400"> • Style: <span id="footer-template-name" class="text-zinc-200">Hormozi Bold</span></span>
+              </div>
+            </div>
+            <button id="render-btn" onclick="startRenderingQueue()" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accentHover disabled:opacity-40 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-violet-600/25 transition-all">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Render Selected Clips</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: TEMPLATES                                          -->
+    <!-- ========================================================= -->
+    <section id="tab-templates" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 animate-fade-in">
+      <div class="mb-8">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Caption &amp; Layout Templates</h1>
+        <p class="text-sm text-zinc-400 mt-1">Choose a preset to apply instantly inside the ReelMint studio.</p>
+      </div>
+      <div id="full-templates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: MY CLIPS                                           -->
+    <!-- ========================================================= -->
+    <section id="tab-myclips" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 animate-fade-in">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white">My Rendered Clips</h1>
+          <p class="text-sm text-zinc-400 mt-1">Export SRT captions and vertical clip configs anytime.</p>
+        </div>
+        <button onclick="switchTab('create')" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-xs sm:text-sm font-semibold text-white">
+          + New Clip
+        </button>
+      </div>
+      <div id="myclips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: PRICING (INR / ₹)                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-pricing" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-14 animate-fade-in">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-semibold text-violet-300 mb-4">
+          <span>🇮🇳 Indian Rupee Billing (INR)</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Simple, creator-friendly pricing</h1>
+        <p class="text-zinc-400">Start free and scale as your short-form channels grow. Pay seamlessly with UPI, Cards, or NetBanking.</p>
+      </div>
+
+      <!-- Monthly / Yearly Billing Toggle -->
+      <div class="flex items-center justify-center mb-10">
+        <div class="inline-flex items-center gap-1 p-1.5 rounded-2xl bg-surface border border-borderSubtle">
+          <button onclick="setBillingCycle('monthly')" data-cycle="monthly" class="billing-toggle-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-zinc-800 text-white">
+            Monthly
+          </button>
+          <button onclick="setBillingCycle('yearly')" data-cycle="yearly" class="billing-toggle-btn px-5 py-2 rounded-xl text-sm font-semibold transition-all text-zinc-400 hover:text-white flex items-center gap-2">
+            Yearly
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-400">Save 20%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Pricing Tiers -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Tier 1: Free -->
+        <div class="p-7 rounded-2xl bg-surface border border-borderSubtle flex flex-col">
+          <h3 class="text-lg font-bold text-white">Free Preview</h3>
+          <p class="text-xs text-zinc-400 mt-1">For testing AI viral hooks</p>
+          <div class="my-6">
+            <span class="text-4xl font-extrabold text-white">₹0</span><span class="text-zinc-400 text-sm">/mo</span>
+            <p class="text-xs text-zinc-500 mt-1">Free forever • No card required</p>
+          </div>
+          <ul class="space-y-3 text-sm text-zinc-300 mb-8 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Unlimited AI hook previews</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Live 9:16 karaoke editor</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> All 5 caption styles preview</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Pay ₹150 anytime to export HD</li>
+          </ul>
+          <button onclick="switchTab('create')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition-colors">Try Studio Free</button>
+        </div>
+
+        <!-- Tier 2: Creator (Most Popular) -->
+        <div class="p-7 rounded-2xl bg-surface border-2 border-violet-500 relative flex flex-col shadow-xl shadow-violet-950/30">
+          <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-violet-600 text-[11px] font-bold text-white uppercase tracking-wider">Most Popular</span>
+          <h3 class="text-lg font-bold text-white">Creator</h3>
+          <p class="text-xs text-zinc-400 mt-1">For daily Shorts, Reels &amp; TikTok</p>
+          <div class="my-6">
+            <span class="price-creator text-4xl font-extrabold text-white">₹1,499</span><span class="text-zinc-400 text-sm">/mo</span>
+            <p class="sub-creator text-xs text-zinc-400 mt-1">Billed monthly</p>
+          </div>
+          <ul class="space-y-3 text-sm text-zinc-300 mb-8 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 300 mins/mo processing</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 1080p HD export • No watermark</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> All 5 caption templates</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Auto-reframe active speaker</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> SRT subtitle export</li>
+          </ul>
+          <button onclick="openCheckoutModal('creator')" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-white font-semibold text-sm transition-colors">Upgrade to Creator</button>
+        </div>
+
+        <!-- Tier 3: Pro Studio -->
+        <div class="p-7 rounded-2xl bg-surface border border-borderSubtle flex flex-col">
+          <h3 class="text-lg font-bold text-white">Pro Studio</h3>
+          <p class="text-xs text-zinc-400 mt-1">For agencies &amp; podcast networks</p>
+          <div class="my-6">
+            <span class="price-pro text-4xl font-extrabold text-white">₹3,999</span><span class="text-zinc-400 text-sm">/mo</span>
+            <p class="sub-pro text-xs text-zinc-400 mt-1">Billed monthly</p>
+          </div>
+          <ul class="space-y-3 text-sm text-zinc-300 mb-8 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 1,200 mins/mo processing</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 4K vertical export</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Custom brand kit &amp; fonts</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Priority render queue</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Up to 5 team seats &amp; API access</li>
+          </ul>
+          <button onclick="openCheckoutModal('pro')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition-colors">Upgrade to Pro Studio</button>
+        </div>
+      </div>
+
+      <!-- Pay-as-you-go Credit Top-up Packs -->
+      <div class="mt-12 p-6 sm:p-8 rounded-2xl bg-surface border border-borderSubtle">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-white">Pay-as-you-go Credit Packs</h2>
+            <p class="text-xs sm:text-sm text-zinc-400">No subscription needed. Start with ₹150 for 60 full minutes — credits never expire.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-400 self-start sm:self-auto">One-time UPI / Card purchase</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-obsidian border-2 border-emerald-500/60 flex items-center justify-between gap-4 shadow-lg shadow-emerald-950/20">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">60 Starter Minutes</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">50% OFF</span>
+              </div>
+              <div class="text-xs text-zinc-400 mt-0.5">₹2.50 / min • No watermark • Incl. GST</div>
+            </div>
+            <button onclick="openCheckoutModal('starter150')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-extrabold text-obsidian transition-colors shrink-0">
+              Buy ₹150
+            </button>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian border border-borderSubtle flex items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-bold text-white">220 Creator Minutes</div>
+              <div class="text-xs text-zinc-400 mt-0.5">₹2.27 / min • Instant top-up</div>
+            </div>
+            <button onclick="openCheckoutModal('topup100')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-accent text-sm font-bold text-white transition-colors shrink-0">
+              Buy ₹499
+            </button>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian border border-borderSubtle flex items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">500 Studio Minutes</span>
+                <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 text-[10px] font-bold">Best Value</span>
+              </div>
+              <div class="text-xs text-zinc-400 mt-0.5">₹2.00 / min • Instant top-up</div>
+            </div>
+            <button onclick="openCheckoutModal('topup250')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-accent text-sm font-bold text-white transition-colors shrink-0">
+              Buy ₹999
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GST & Payment Methods Note -->
+      <p class="mt-6 text-center text-xs text-zinc-500">
+        Starter Creator Pass (₹150) is GST-inclusive • Monthly plans exclude 18% GST • UPI, Cards &amp; NetBanking supported.
+      </p>
+
+      <!-- Billing Summary & Payment History -->
+      <div class="mt-12 p-6 sm:p-8 rounded-2xl bg-surface border border-borderSubtle">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-borderSubtle">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="receipt" class="w-5 h-5 text-violet-400"></i>
+              Billing &amp; Payment History
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+              Active Plan: <span id="billing-current-plan" class="text-white font-semibold">Free</span> • Available Credits: <span id="billing-current-credits" class="text-amber-400 font-semibold">0 mins</span>
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-medium text-emerald-400 self-start sm:self-auto">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 256-bit Secured INR Payments
+          </span>
+        </div>
+
+        <div id="payment-history-container" class="mt-5">
+          <!-- Populated dynamically by renderPaymentHistory() -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Sign In Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderSubtle p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-lg font-bold text-white">Sign in to ReelMint</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Sync your clips, credits, and INR receipts</p>
+        </div>
+        <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <button onclick="completeMockSignIn('creator@reelmint.in')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-obsidian font-semibold text-sm flex items-center justify-center gap-2 transition-colors mb-4">
+        <i data-lucide="chrome" class="w-4 h-4"></i> Continue with Google
+      </button>
+      <div class="relative flex items-center justify-center my-4">
+        <div class="border-t border-borderSubtle w-full"></div>
+        <span class="bg-surface px-3 text-[11px] text-zinc-500 uppercase">or email</span>
+        <div class="border-t border-borderSubtle w-full"></div>
+      </div>
+      <form onsubmit="handleEmailSignIn(event)" class="space-y-3">
+        <input id="auth-email-input" type="email" required placeholder="you@studio.in" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-violet-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-white font-semibold text-sm transition-colors">
+          Continue with Email
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add Custom Moment Modal -->
+  <div id="custom-moment-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderSubtle p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Add Custom Moment</h3>
+        <button onclick="closeCustomMomentModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveCustomMoment(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Clip Title / Hook</label>
+          <input id="custom-title" type="text" required placeholder="e.g., The secret to 10x retention" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-violet-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Start (MM:SS)</label>
+            <input id="custom-start" type="text" required value="05:10" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm font-mono text-white focus:outline-none focus:border-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">End (MM:SS)</label>
+            <input id="custom-end" type="text" required value="05:55" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm font-mono text-white focus:outline-none focus:border-violet-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Transcript</label>
+          <textarea id="custom-transcript" rows="3" required placeholder="Enter spoken words for karaoke captions..." class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-violet-500 resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCustomMomentModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-xs font-semibold text-white">Add Moment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Render Queue Modal -->
+  <div id="render-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderSubtle p-6 shadow-2xl max-h-[88vh] flex flex-col animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="render-modal-title" class="text-base font-bold text-white">Rendering Clips...</h3>
+          <p id="render-modal-subtitle" class="text-xs text-zinc-400 mt-0.5">Applying auto-reframe and karaoke captions</p>
+        </div>
+        <button onclick="closeRenderModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="render-queue-list" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+      <div id="render-modal-footer" class="hidden pt-4 mt-4 border-t border-borderSubtle flex items-center justify-between gap-3">
+        <span class="text-xs text-emerald-400 font-medium">Saved to My Clips</span>
+        <div class="flex gap-2">
+          <button onclick="closeRenderModal(); switchTab('myclips')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white">View My Clips</button>
+          <button onclick="closeRenderModal()" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-xs font-semibold text-white">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Quick Upgrade Modal -->
+  <div id="upgrade-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderSubtle p-6 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Get Credits to Use Studio (INR)</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Pay ₹150 to unlock 60 mins instantly, or upgrade to a monthly plan</p>
+        </div>
+        <button onclick="closeUpgradeModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-between gap-4 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Launch Offer • 50% OFF • Incl. GST</span>
+          <h4 class="text-sm font-bold text-white mt-0.5">Starter Creator Pass — 60 Minutes</h4>
+          <p class="text-xs text-zinc-400 mt-0.5">₹2.50/min • 1080p HD No Watermark • Never expires</p>
+        </div>
+        <button onclick="closeUpgradeModal(); openCheckoutModal('starter150')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-obsidian shrink-0">
+          Pay ₹150
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <div class="p-4 rounded-xl bg-obsidian border-2 border-violet-500 flex flex-col justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-violet-400">Most Popular</span>
+            <h4 class="text-base font-bold text-white mt-0.5">Creator</h4>
+            <p class="text-2xl font-extrabold text-white mt-2"><span class="price-creator">₹1,499</span><span class="text-xs font-normal text-zinc-400">/mo</span></p>
+            <p class="text-xs text-zinc-400 mt-1">300 mins/mo • 1080p HD • No watermark</p>
+          </div>
+          <button onclick="closeUpgradeModal(); openCheckoutModal('creator')" class="w-full py-2 rounded-xl bg-accent hover:bg-accentHover text-xs font-bold text-white">Choose Creator</button>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian border border-borderSubtle flex flex-col justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Teams &amp; Agencies</span>
+            <h4 class="text-base font-bold text-white mt-0.5">Pro Studio</h4>
+            <p class="text-2xl font-extrabold text-white mt-2"><span class="price-pro">₹3,999</span><span class="text-xs font-normal text-zinc-400">/mo</span></p>
+            <p class="text-xs text-zinc-400 mt-1">1,200 mins/mo • 4K export • 5 seats</p>
+          </div>
+          <button onclick="closeUpgradeModal(); openCheckoutModal('pro')" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Choose Pro Studio</button>
+        </div>
+      </div>
+      <button onclick="closeUpgradeModal(); switchTab('pricing')" class="w-full py-2 text-xs font-semibold text-violet-400 hover:text-violet-300">
+        Compare all plans &amp; credit top-ups →
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Interactive INR Checkout / Payment Gateway Modal -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-borderSubtle p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-fade-in">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">ReelMint Secure Checkout</h3>
+            <p class="text-[11px] text-zinc-400">Powered by INR Payments • Instant activation</p>
+          </div>
+        </div>
+        <button onclick="closeCheckoutModal()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- STEP A: PAYMENT FORM -->
+      <div id="co-step-form">
+        <!-- Order Summary Box -->
+        <div class="p-4 rounded-xl bg-obsidian border border-borderSubtle space-y-2 mb-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p id="co-plan-name" class="text-sm font-bold text-white">Starter Creator Pass</p>
+              <p id="co-billing-label" class="text-xs text-zinc-400">One-time purchase (60 mins)</p>
+            </div>
+            <span id="co-subtotal" class="text-sm font-semibold text-zinc-200">₹127</span>
+          </div>
+          <div id="co-discount-row" class="hidden flex items-center justify-between text-xs text-emerald-400">
+            <span id="co-discount-label">Promo (MINT20)</span>
+            <span id="co-discount-amt">-₹30</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-zinc-400 pt-2 border-t border-borderSubtle">
+            <span id="co-gst-label">GST (18%)</span>
+            <span id="co-gst">₹23</span>
+          </div>
+          <div class="flex items-center justify-between text-base font-extrabold text-white pt-2 border-t border-borderSubtle">
+            <span>Total Payable</span>
+            <span id="co-total" class="text-emerald-400">₹150</span>
+          </div>
+        </div>
+
+        <!-- Promo Code Row -->
+        <div class="mb-4">
+          <div class="flex gap-2">
+            <input id="co-promo-input" type="text" placeholder="Promo code (try MINT20 or INDIA10)" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white uppercase placeholder:normal-case focus:outline-none focus:border-violet-500" />
+            <button type="button" onclick="applyPromoCode()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-colors">Apply</button>
+          </div>
+          <p id="co-promo-msg" class="hidden text-[11px] mt-1"></p>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-zinc-400 mb-2">Choose Payment Method</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectPaymentMethod('UPI')" data-pm="UPI" class="pm-pill py-2.5 px-2 rounded-xl border border-violet-500 bg-violet-600/20 text-xs font-semibold text-white flex flex-col items-center gap-1 transition-all">
+              <i data-lucide="smartphone" class="w-4 h-4 text-violet-300"></i>
+              <span>UPI / QR</span>
+            </button>
+            <button type="button" onclick="selectPaymentMethod('Credit/Debit Card')" data-pm="Credit/Debit Card" class="pm-pill py-2.5 px-2 rounded-xl border border-borderSubtle bg-obsidian text-xs font-semibold text-zinc-400 hover:text-white flex flex-col items-center gap-1 transition-all">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <span>Card</span>
+            </button>
+            <button type="button" onclick="selectPaymentMethod('NetBanking')" data-pm="NetBanking" class="pm-pill py-2.5 px-2 rounded-xl border border-borderSubtle bg-obsidian text-xs font-semibold text-zinc-400 hover:text-white flex flex-col items-center gap-1 transition-all">
+              <i data-lucide="landmark" class="w-4 h-4"></i>
+              <span>NetBanking</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. UPI Panel -->
+        <div id="pm-panel-upi" class="p-4 rounded-xl bg-obsidian border border-borderSubtle space-y-3 mb-4">
+          <div class="flex items-center gap-4">
+            <div class="w-24 h-24 p-2 rounded-xl bg-white shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <rect width="100" height="100" fill="#ffffff"/>
+                <rect x="6" y="6" width="26" height="26" fill="none" stroke="#09090b" stroke-width="6"/>
+                <rect x="14" y="14" width="10" height="10" fill="#09090b"/>
+                <rect x="68" y="6" width="26" height="26" fill="none" stroke="#09090b" stroke-width="6"/>
+                <rect x="76" y="14" width="10" height="10" fill="#09090b"/>
+                <rect x="6" y="68" width="26" height="26" fill="none" stroke="#09090b" stroke-width="6"/>
+                <rect x="14" y="76" width="10" height="10" fill="#09090b"/>
+                <rect x="42" y="10" width="8" height="8" fill="#09090b"/>
+                <rect x="52" y="20" width="8" height="8" fill="#09090b"/>
+                <rect x="42" y="34" width="16" height="16" fill="#7c3aed"/>
+                <rect x="12" y="44" width="10" height="10" fill="#09090b"/>
+                <rect x="28" y="48" width="8" height="8" fill="#09090b"/>
+                <rect x="66" y="44" width="12" height="8" fill="#09090b"/>
+                <rect x="84" y="44" width="8" height="14" fill="#09090b"/>
+                <rect x="44" y="62" width="10" height="10" fill="#09090b"/>
+                <rect x="62" y="62" width="12" height="12" fill="#09090b"/>
+                <rect x="80" y="68" width="12" height="10" fill="#09090b"/>
+                <rect x="44" y="80" width="14" height="12" fill="#09090b"/>
+                <rect x="68" y="82" width="22" height="10" fill="#09090b"/>
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold text-white">Scan QR with any UPI App</p>
+              <p class="text-[11px] text-zinc-400">GPay, PhonePe, Paytm, BHIM &amp; CRED</p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-semibold text-zinc-300">GPay</span>
+                <span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-semibold text-zinc-300">PhonePe</span>
+                <span class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-semibold text-zinc-300">Paytm</span>
+              </div>
+            </div>
+          </div>
+          <div class="relative flex items-center justify-center my-1">
+            <div class="border-t border-borderSubtle w-full"></div>
+            <span class="bg-obsidian px-2 text-[10px] text-zinc-500 uppercase">or enter UPI ID</span>
+            <div class="border-t border-borderSubtle w-full"></div>
+          </div>
+          <div>
+            <div class="flex gap-2">
+              <input id="co-upi-input" type="text" placeholder="yourname@okhdfcbank" class="flex-1 px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white focus:outline-none focus:border-violet-500" />
+              <button type="button" onclick="verifyUpiId()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Verify</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" onclick="appendUpiSuffix('@okhdfcbank')" class="px-2 py-0.5 rounded-md bg-surface border border-borderSubtle text-[10px] text-zinc-400 hover:text-white">@okhdfcbank</button>
+              <button type="button" onclick="appendUpiSuffix('@ybl')" class="px-2 py-0.5 rounded-md bg-surface border border-borderSubtle text-[10px] text-zinc-400 hover:text-white">@ybl</button>
+              <button type="button" onclick="appendUpiSuffix('@paytm')" class="px-2 py-0.5 rounded-md bg-surface border border-borderSubtle text-[10px] text-zinc-400 hover:text-white">@paytm</button>
+            </div>
+            <p id="co-upi-status" class="hidden text-[11px] mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- 2. Card Panel -->
+        <div id="pm-panel-card" class="hidden p-4 rounded-xl bg-obsidian border border-borderSubtle space-y-3 mb-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Credit / Debit Card</span>
+            <span id="co-card-brand" class="px-2 py-0.5 rounded bg-zinc-800 text-[10px] font-semibold text-zinc-300">Visa / Mastercard / RuPay</span>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Card Number</label>
+            <input id="co-card-number" type="text" maxlength="19" oninput="formatCardNumber(this)" placeholder="4532 •••• •••• 8842" class="w-full px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white font-mono focus:outline-none focus:border-violet-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Expiry (MM/YY)</label>
+              <input id="co-card-expiry" type="text" maxlength="5" oninput="formatCardExpiry(this)" placeholder="08/29" class="w-full px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white font-mono focus:outline-none focus:border-violet-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">CVV</label>
+              <input id="co-card-cvv" type="password" maxlength="4" placeholder="•••" class="w-full px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white font-mono focus:outline-none focus:border-violet-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Cardholder Name</label>
+            <input id="co-card-name" type="text" placeholder="Aarav Sharma" class="w-full px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-white focus:outline-none focus:border-violet-500" />
+          </div>
+        </div>
+
+        <!-- 3. NetBanking Panel -->
+        <div id="pm-panel-netbanking" class="hidden p-4 rounded-xl bg-obsidian border border-borderSubtle space-y-3 mb-4">
+          <span class="block text-xs font-bold text-white">Select Your Bank</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectBank('HDFC Bank')" data-bank="HDFC Bank" class="bank-pill py-2 px-2 rounded-xl border border-violet-500 bg-violet-600/20 text-[11px] font-semibold text-white transition-all">HDFC Bank</button>
+            <button type="button" onclick="selectBank('ICICI Bank')" data-bank="ICICI Bank" class="bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all">ICICI Bank</button>
+            <button type="button" onclick="selectBank('SBI')" data-bank="SBI" class="bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all">SBI</button>
+            <button type="button" onclick="selectBank('Axis Bank')" data-bank="Axis Bank" class="bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all">Axis Bank</button>
+            <button type="button" onclick="selectBank('Kotak Mahindra')" data-bank="Kotak Mahindra" class="bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all">Kotak</button>
+            <button type="button" onclick="selectBank('Yes Bank')" data-bank="Yes Bank" class="bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all">Yes Bank</button>
+          </div>
+          <select id="co-bank-select" onchange="selectBank(this.value)" class="w-full px-3 py-2 rounded-xl bg-surface border border-borderSubtle text-xs text-zinc-200 focus:outline-none focus:border-violet-500">
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="SBI">State Bank of India (SBI)</option>
+            <option value="Axis Bank">Axis Bank</option>
+            <option value="Kotak Mahindra">Kotak Mahindra Bank</option>
+            <option value="Yes Bank">Yes Bank</option>
+            <option value="Federal Bank">Federal Bank</option>
+            <option value="Bank of Baroda">Bank of Baroda</option>
+          </select>
+        </div>
+
+        <!-- Optional GSTIN for Business Invoice -->
+        <div class="mb-4">
+          <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+            <input id="co-gstin-toggle" type="checkbox" onchange="toggleGstinFields(this.checked)" class="accent-violet-600 rounded" />
+            <span>Add GSTIN for business tax invoice (optional)</span>
+          </label>
+          <div id="co-gstin-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+            <input id="co-company-name" type="text" placeholder="Company / Studio Name" class="px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white focus:outline-none focus:border-violet-500" />
+            <input id="co-gstin-input" type="text" maxlength="15" placeholder="GSTIN (e.g., 27AABCU9603R1ZM)" class="px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-xs text-white uppercase font-mono focus:outline-none focus:border-violet-500" />
+          </div>
+        </div>
+
+        <!-- Inline Error Box -->
+        <div id="co-error-box" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400"></div>
+
+        <button id="co-confirm-btn" onclick="confirmINRCheckout()" class="w-full py-3 rounded-xl bg-accent hover:bg-accentHover text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all">
+          Pay ₹150 via UPI
+        </button>
+        <p class="mt-3 text-center text-[11px] text-zinc-500">256-bit SSL Encrypted • Instant UPI, Card &amp; NetBanking Activation</p>
+      </div>
+
+      <!-- STEP B: PROCESSING -->
+      <div id="co-step-processing" class="hidden py-10 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center mx-auto">
+          <i data-lucide="loader-2" class="w-7 h-7 text-violet-400 animate-spin"></i>
+        </div>
+        <div>
+          <h4 id="co-proc-title" class="text-base font-bold text-white">Processing Payment...</h4>
+          <p id="co-proc-sub" class="text-xs text-zinc-400 mt-1">Connecting securely to INR payment gateway</p>
+        </div>
+        <div class="max-w-xs mx-auto h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+          <div id="co-proc-bar" class="h-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- STEP C: SUCCESS & RECEIPT -->
+      <div id="co-step-success" class="hidden py-6 text-center space-y-4 animate-fade-in">
+        <div class="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h4 class="text-lg font-extrabold text-white">Payment Successful!</h4>
+          <p id="co-success-sub" class="text-xs text-zinc-400 mt-1">Your plan &amp; credits have been activated instantly.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian border border-borderSubtle text-left text-xs space-y-2">
+          <div class="flex justify-between"><span class="text-zinc-400">Transaction ID</span><span id="co-success-txid" class="font-mono text-zinc-200">pay_RM123456</span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">Item</span><span id="co-success-item" class="font-semibold text-white">Starter Creator Pass</span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">Method</span><span id="co-success-method" class="text-zinc-200">UPI</span></div>
+          <div class="flex justify-between pt-2 border-t border-borderSubtle"><span class="text-zinc-400">Amount Paid</span><span id="co-success-amount" class="font-bold text-emerald-400">₹150</span></div>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button onclick="downloadReceipt(state.lastTransactionId)" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> GST Receipt
+          </button>
+          <button onclick="closeCheckoutModal()" class="flex-1 py-2.5 rounded-xl bg-accent hover:bg-accentHover text-xs font-semibold text-white">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-medium text-white shadow-xl flex items-center gap-2 animate-fade-in">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Done</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- DATA: TEMPLATES ----------
+    const TEMPLATES = [
+      { id: 'hormozi', name: 'Hormozi Bold', class: 'tpl-hormozi', desc: 'High-contrast bold uppercase with pop highlight', sample: 'STOP SCROLLING RIGHT NOW', accent: '#facc15' },
+      { id: 'minimal', name: 'Clean Minimal', class: 'tpl-minimal', desc: 'Sleek translucent pill for founders & educators', sample: 'Here is how we scaled to 1M', accent: '#38bdf8' },
+      { id: 'neon', name: 'Neon Pop', class: 'tpl-neon', desc: 'Glowing cyber-violet captions for gaming & tech', sample: 'THIS CHANGED EVERYTHING', accent: '#a855f7' },
+      { id: 'podcast', name: 'Podcast Split', class: 'tpl-podcast', desc: 'Left-bordered studio subtitle bar', sample: 'Nobody talks about this part', accent: '#10b981' },
+      { id: 'cinematic', name: 'Cinematic', class: 'tpl-cinematic', desc: 'Subtle wide-tracked film subtitle style', sample: 'The moment everything clicked.', accent: '#f43f5e' },
+    ];
+
+    // ---------- DATA: SAMPLE VIDEOS ----------
+    const SAMPLES = {
+      founder: {
+        title: 'Tech Founder Podcast: Scaling from $0 to $10M ARR',
+        duration: '48:12',
+        youtubeId: null,
+        moments: [
+          { id: 'm1', selected: true, score: 97, title: 'Why 90% of startups build the wrong thing first', start: '04:12', end: '04:58', dur: 46, transcript: 'Um, the biggest mistake founders make is spending six months building in secret. Like, you need to talk to twenty customers before you write a single line of production code.' },
+          { id: 'm2', selected: true, score: 94, title: 'The cold email that landed our first $50k contract', start: '14:20', end: '15:02', dur: 42, transcript: 'We sent a three-sentence email with a forty-second Loom video. Uh, no pitch deck, no fluff, just showing them the exact bug we could fix in their checkout flow.' },
+          { id: 'm3', selected: true, score: 91, title: 'How we cut churn in half overnight', start: '23:45', end: '24:31', dur: 46, transcript: 'Instead of an automated cancel button, we offered a one-click pause for thirty days. Like, thirty-eight percent of users chose pause and came back the next month.' },
+          { id: 'm4', selected: false, score: 88, title: 'Hiring your first founding engineer', start: '31:10', end: '31:52', dur: 42, transcript: 'Look for someone who has shipped side projects on weekends. You want high agency builders who care about the user experience, not just clean architecture.' },
+          { id: 'm5', selected: false, score: 84, title: 'Pricing psychology: why raising prices increased conversion', start: '41:05', end: '41:44', dur: 39, transcript: 'When we doubled our price from twenty-nine to fifty-nine dollars, our conversion rate actually went up because enterprise buyers finally took us seriously.' },
+        ],
+      },
+      ai: {
+        title: 'AI Agents Masterclass: Autonomous Workflows in 2026',
+        duration: '32:05',
+        youtubeId: null,
+        moments: [
+          { id: 'a1', selected: true, score: 98, title: 'Prompting vs. Agentic Loops explained in 30 seconds', start: '02:15', end: '02:48', dur: 33, transcript: 'A single prompt is like asking someone for directions. An agentic loop is giving them a map, a car, and letting them verify every turn until they arrive.' },
+          { id: 'a2', selected: true, score: 95, title: 'The 3 tools every production AI agent needs', start: '09:40', end: '10:25', dur: 45, transcript: 'Um, you only need three primitives: structured memory, deterministic tool calling, and an evaluation harness that catches hallucinations before the user sees them.' },
+          { id: 'a3', selected: true, score: 90, title: 'Why smaller models beat giant models for routing', start: '18:02', end: '18:44', dur: 42, transcript: 'Running a massive frontier model for simple intent classification burns cash and adds two seconds of latency. Route with a fast small model first.' },
+          { id: 'a4', selected: false, score: 86, title: 'Live demo: automating customer support triage', start: '24:12', end: '24:59', dur: 47, transcript: 'Watch what happens when this ticket arrives. The agent checks billing, verifies the refund policy, drafts the reply, and flags edge cases for a human.' },
+          { id: 'a5', selected: false, score: 82, title: 'Avoiding infinite loops in multi-agent systems', start: '29:10', end: '29:45', dur: 35, transcript: 'Always set a strict max-step budget and a circuit breaker. Otherwise two agents can politely thank each other until your API bill explodes.' },
+        ],
+      },
+      street: {
+        title: 'Street Interview Highlights: Asking Creators Their Best Advice',
+        duration: '19:40',
+        youtubeId: null,
+        moments: [
+          { id: 's1', selected: true, score: 96, title: 'How much do you actually make from Shorts?', start: '01:08', end: '01:42', dur: 34, transcript: 'People think AdSense pays the bills, like, no way. Ninety percent of my income comes from brand deals and my digital templates linked in bio.' },
+          { id: 's2', selected: true, score: 93, title: 'The 3-second hook formula that got 12M views', start: '05:30', end: '06:08', dur: 38, transcript: 'Start in the middle of the action. Never say hey guys welcome back to my channel. Open with the wildest result first, then explain how you got there.' },
+          { id: 's3', selected: true, score: 89, title: 'Worst camera gear mistake beginners make', start: '10:15', end: '10:50', dur: 35, transcript: 'Stop buying a three-thousand-dollar camera when your audio sounds like a tin can. A fifty-dollar clip-on mic will double your retention instantly.' },
+          { id: 's4', selected: false, score: 85, title: 'Posting daily for 90 days: what actually happened', start: '14:22', end: '15:01', dur: 39, transcript: 'The first forty videos got under five hundred views. Video forty-seven hit two million and brought forty thousand followers in one weekend.' },
+          { id: 's5', selected: false, score: 81, title: 'One editing trick that keeps viewers watching', start: '17:40', end: '18:15', dur: 35, transcript: 'Cut every single breath pause and change the visual frame every three seconds. Attention is earned one cut at a time.' },
+        ],
+      },
+    };
+
+    // ---------- DATA: INR PLANS & PROMO CODES ----------
+    const INR_PLANS = {
+      starter150: {
+        key: 'starter150',
+        name: 'Starter Creator Pass (60 Mins)',
+        planLabel: 'Starter Pass',
+        type: 'topup',
+        price: 150,
+        gstInclusive: true,
+        minutes: 60,
+        billingText: 'One-time purchase • 60 mins • Never expires',
+      },
+      topup100: {
+        key: 'topup100',
+        name: '220 Creator Minutes Pack',
+        planLabel: null,
+        type: 'topup',
+        price: 499,
+        gstInclusive: false,
+        minutes: 220,
+        billingText: 'One-time credit top-up • Never expires',
+      },
+      topup250: {
+        key: 'topup250',
+        name: '500 Studio Minutes Pack',
+        planLabel: null,
+        type: 'topup',
+        price: 999,
+        gstInclusive: false,
+        minutes: 500,
+        billingText: 'One-time credit top-up • Never expires',
+      },
+      creator: {
+        key: 'creator',
+        name: 'Creator Plan',
+        planLabel: 'Creator',
+        type: 'subscription',
+        monthlyPrice: 1499,
+        yearlyPrice: 14388, // ₹1,199/mo billed yearly
+        yearlyMonthlyEq: 1199,
+        gstInclusive: false,
+        minutes: 300,
+      },
+      pro: {
+        key: 'pro',
+        name: 'Pro Studio Plan',
+        planLabel: 'Pro Studio',
+        type: 'subscription',
+        monthlyPrice: 3999,
+        yearlyPrice: 38388, // ₹3,199/mo billed yearly
+        yearlyMonthlyEq: 3199,
+        gstInclusive: false,
+        minutes: 1200,
+      },
+    };
+
+    const PROMO_CODES = {
+      MINT20: { percent: 20, label: '20% Creator Launch Discount' },
+      INDIA10: { percent: 10, label: '10% Welcome Discount' },
+    };
+
+    // ---------- APPLICATION STATE ----------
+    const state = {
+      activeTab: 'create',
+      user: null,
+      billingCycle: 'monthly',
+      selectedPaymentMethod: 'UPI',
+      selectedBank: 'HDFC Bank',
+      appliedPromo: null,
+      checkoutItem: null,
+      currentPlan: 'Free',
+      creditsMinutes: 0,
+      paymentHistory: [],
+      lastTransactionId: null,
+      video: null,
+      activeMomentId: null,
+      style: {
+        template: 'hormozi',
+        layout: 'full',
+        position: 'bottom',
+        ratio: '9:16',
+        color: '#facc15',
+        reframe: true,
+        removeFillers: false,
+      },
+      preview: {
+        playing: true,
+        progress: 0,
+        intervalId: null,
+      },
+      myClips: [],
+    };
+
+    // ---------- LOCAL STORAGE PERSISTENCE ----------
+    const STORAGE_KEY = 'reelmint_workspace_v1';
+
+    function persistWorkspace() {
+      try {
+        const payload = {
+          currentPlan: state.currentPlan,
+          creditsMinutes: state.creditsMinutes,
+          myClips: state.myClips,
+          paymentHistory: state.paymentHistory,
+          user: state.user,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        setCloudSyncBadge('Saved', true);
+      } catch (err) {
+        // Ignore storage quota errors in restricted iframes
+      }
+    }
+
+    function hydrateWorkspace() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.currentPlan === 'string') state.currentPlan = data.currentPlan;
+        if (typeof data.creditsMinutes === 'number') state.creditsMinutes = data.creditsMinutes;
+        if (Array.isArray(data.myClips)) state.myClips = data.myClips;
+        if (Array.isArray(data.paymentHistory)) state.paymentHistory = data.paymentHistory;
+        if (data.user && data.user.email) {
+          state.user = data.user;
+          document.getElementById('signin-btn').classList.add('hidden');
+          const pill = document.getElementById('user-pill');
+          pill.classList.remove('hidden');
+          pill.classList.add('flex');
+          document.getElementById('user-email-label').textContent = data.user.email;
+        }
+      } catch (err) {
+        // Ignore parse/storage errors
+      }
+    }
+
+    function setCloudSyncBadge(label, ok) {
+      const textEl = document.getElementById('cloud-sync-text');
+      const dotEl = document.getElementById('cloud-sync-dot');
+      if (textEl) textEl.textContent = label;
+      if (dotEl) {
+        dotEl.className = `w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      }
+    }
+
+    // ---------- INITIALIZATION ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateWorkspace();
+      renderHeroTemplates();
+      renderFullTemplates();
+      renderMyClips();
+      renderPaymentHistory();
+      updateMyClipsBadge();
+      updateCreditsUI();
+      lucide.createIcons();
+    });
+
+    // ---------- HELPERS ----------
+    function formatINR(amount) {
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      lucide.createIcons();
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3000);
+    }
+
+    // ---------- NAVIGATION ----------
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['create', 'templates', 'myclips', 'pricing'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          if (t === tab) {
+            btn.classList.add('bg-zinc-800', 'text-white');
+            btn.classList.remove('text-zinc-400');
+          } else {
+            btn.classList.remove('bg-zinc-800', 'text-white');
+            btn.classList.add('text-zinc-400');
+          }
+        }
+      });
+      if (tab === 'myclips') renderMyClips();
+      if (tab === 'pricing') renderPaymentHistory();
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ---------- TEMPLATE GALLERIES ----------
+    function renderHeroTemplates() {
+      const grid = document.getElementById('hero-templates-grid');
+      if (!grid) return;
+      grid.innerHTML = TEMPLATES.map((t) => `
+        <button onclick="applyTemplateFromGallery('${t.id}')" class="group p-3 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-violet-500/60 text-left transition-all flex flex-col gap-2.5">
+          <div class="w-full aspect-[4/3] rounded-xl sim-video-bg flex items-center justify-center p-2 overflow-hidden">
+            <span class="text-[11px] leading-tight text-center ${t.class}" style="color: ${t.accent}">${t.sample}</span>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-violet-300 transition-colors">${t.name}</div>
+            <div class="text-[10px] text-zinc-500 truncate mt-0.5">${t.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderFullTemplates() {
+      const grid = document.getElementById('full-templates-grid');
+      if (!grid) return;
+      grid.innerHTML = TEMPLATES.map((t) => `
+        <div class="p-5 rounded-2xl bg-surface border border-borderSubtle hover:border-violet-500/60 transition-all flex flex-col gap-4">
+          <div class="w-full aspect-video rounded-xl sim-video-bg flex items-center justify-center p-4">
+            <span class="text-lg text-center ${t.class}" style="color: ${t.accent}">${t.sample}</span>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-base font-bold text-white">${t.name}</h3>
+            <p class="text-xs text-zinc-400 mt-1">${t.desc}</p>
+          </div>
+          <button onclick="applyTemplateFromGallery('${t.id}')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-accent text-xs font-semibold text-white transition-colors">
+            Use in Studio
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function applyTemplateFromGallery(tplId) {
+      updateStudioStyle('template', tplId);
+      switchTab('create');
+      if (!state.video) {
+        loadSample('founder');
+      }
+      showToast(`Applied ${TEMPLATES.find((t) => t.id === tplId)?.name || 'template'}`);
+    }
+
+    // ---------- AUTH MODAL ----------
+    function openAuthModal() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+    function handleEmailSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (email) completeMockSignIn(email);
+    }
+    function completeMockSignIn(email) {
+      state.user = { email };
+      document.getElementById('signin-btn').classList.add('hidden');
+      const pill = document.getElementById('user-pill');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      document.getElementById('user-email-label').textContent = email;
+      persistWorkspace();
+      closeAuthModal();
+      showToast(`Signed in as ${email}`);
+    }
+    function signOut() {
+      state.user = null;
+      document.getElementById('signin-btn').classList.remove('hidden');
+      document.getElementById('user-pill').classList.add('hidden');
+      document.getElementById('user-pill').classList.remove('flex');
+      persistWorkspace();
+      showToast('Signed out');
+    }
+
+    // ---------- YOUTUBE URL PARSER & ANALYSIS ----------
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    function handleUrlSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('youtube-url-input').value.trim();
+      if (!input) {
+        showToast('Paste a YouTube link or pick a sample video below');
+        return;
+      }
+      const ytId = extractYouTubeId(input);
+      if (ytId) {
+        const videoObj = {
+          title: `YouTube Video (${ytId})`,
+          duration: '28:40',
+          youtubeId: ytId,
+          moments: JSON.parse(JSON.stringify(SAMPLES.founder.moments)),
+        };
+        startAnalysis(videoObj);
+      } else {
+        loadSample('founder');
+      }
+    }
+
+    function loadSample(key) {
+      const sample = JSON.parse(JSON.stringify(SAMPLES[key]));
+      startAnalysis(sample);
+    }
+
+    function startAnalysis(videoObj) {
+      state.video = videoObj;
+      document.getElementById('view-hero').classList.add('hidden');
+      document.getElementById('view-studio').classList.add('hidden');
+      document.getElementById('view-analyzing').classList.remove('hidden');
+      document.getElementById('analyzing-video-name').textContent = videoObj.title;
+
+      const bar = document.getElementById('analysis-progress-bar');
+      const steps = document.querySelectorAll('#analysis-steps .analysis-step');
+      steps.forEach((el, idx) => {
+        el.className = 'analysis-step flex items-center gap-3 text-sm text-zinc-500';
+        el.querySelector('.step-icon').innerHTML = idx + 1;
+        el.querySelector('.step-icon').className = 'step-icon w-5 h-5 rounded-full border border-zinc-700 flex items-center justify-center text-[10px]';
+      });
+      bar.style.width = '12%';
+
+      let currentStep = 0;
+      const stepTimer = setInterval(() => {
+        if (currentStep > 0) {
+          const prev = steps[currentStep - 1];
+          prev.classList.remove('text-white', 'font-medium');
+          prev.classList.add('text-emerald-400');
+          prev.querySelector('.step-icon').innerHTML = '✓';
+          prev.querySelector('.step-icon').className = 'step-icon w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 flex items-center justify-center text-[10px] font-bold';
+        }
+        if (currentStep < steps.length) {
+          const cur = steps[currentStep];
+          cur.classList.remove('text-zinc-500');
+          cur.classList.add('text-white', 'font-medium');
+          cur.querySelector('.step-icon').className = 'step-icon w-5 h-5 rounded-full border border-violet-500 text-violet-400 flex items-center justify-center text-[10px] animate-pulse';
+          bar.style.width = `${(currentStep + 1) * 24}%`;
+          currentStep++;
+        } else {
+          clearInterval(stepTimer);
+          bar.style.width = '100%';
+          setTimeout(() => openStudio(), 350);
+        }
+      }, 480);
+    }
+
+    function resetToHero() {
+      stopPreviewLoop();
+      document.getElementById('view-studio').classList.add('hidden');
+      document.getElementById('view-analyzing').classList.add('hidden');
+      document.getElementById('view-hero').classList.remove('hidden');
+      document.getElementById('youtube-url-input').value = '';
+    }
+
+    // ---------- STUDIO RENDERING ----------
+    function openStudio() {
+      document.getElementById('view-analyzing').classList.add('hidden');
+      document.getElementById('view-studio').classList.remove('hidden');
+
+      document.getElementById('studio-video-title').textContent = state.video.title;
+      document.getElementById('studio-video-duration').textContent = state.video.duration;
+      state.activeMomentId = state.video.moments[0]?.id || null;
+
+      renderSourcePlayer();
+      renderMomentsList();
+      renderStudioTemplateSelector();
+      updatePickedFooter();
+      applyStudioStyles();
+      startPreviewLoop();
+      lucide.createIcons();
+    }
+
+    function renderSourcePlayer() {
+      const container = document.getElementById('source-player-container');
+      if (state.video.youtubeId) {
+        container.innerHTML = `
+          <iframe
+            class="w-full h-full"
+            src="https://www.youtube.com/embed/${state.video.youtubeId}?rel=0"
+            title="YouTube video player"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="w-full h-full sim-video-bg flex flex-col justify-between p-5 relative">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur text-xs font-medium text-zinc-200 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span> Source Video Preview
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur text-xs font-mono text-zinc-300">${state.video.duration}</span>
+            </div>
+            <div class="flex flex-col items-center justify-center text-center my-auto">
+              <div class="w-14 h-14 rounded-full bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center mb-3">
+                <i data-lucide="audio-waveform" class="w-7 h-7 text-white"></i>
+              </div>
+              <p class="text-sm font-semibold text-white max-w-md">${state.video.title}</p>
+              <p class="text-xs text-zinc-300/80 mt-1">AI-indexed timeline • Click any moment below to preview in 9:16</p>
+            </div>
+            <div class="space-y-1.5">
+              <div class="h-2 w-full rounded-full bg-white/15 overflow-hidden relative flex">
+                <div class="h-full bg-violet-500/80 ml-[8%] w-[10%] rounded-full"></div>
+                <div class="h-full bg-emerald-400/80 ml-[12%] w-[9%] rounded-full"></div>
+                <div class="h-full bg-violet-500/80 ml-[14%] w-[11%] rounded-full"></div>
+                <div class="h-full bg-amber-400/80 ml-[10%] w-[8%] rounded-full"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400">
+                <span>00:00</span><span>AI Hook Markers Highlighted</span><span>${state.video.duration}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderMomentsList() {
+      const list = document.getElementById('moments-list');
+      document.getElementById('studio-moments-count').textContent = `${state.video.moments.length} best moments found`;
+
+      list.innerHTML = state.video.moments
+        .map((m) => {
+          const isActive = m.id === state.activeMomentId;
+          const scoreColor =
+            m.score >= 90
+              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+              : m.score >= 85
+              ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+              : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+
+          return `
+            <div onclick="selectActiveMoment('${m.id}')" class="p-4 rounded-2xl border transition-all cursor-pointer ${
+              isActive
+                ? 'bg-surfaceHover border-violet-500 shadow-lg shadow-violet-950/30'
+                : 'bg-surface border-borderSubtle hover:border-zinc-700'
+            }">
+              <div class="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  ${m.selected ? 'checked' : ''}
+                  onclick="event.stopPropagation(); toggleMomentSelection('${m.id}')"
+                  class="mt-1 w-4 h-4 accent-violet-600 rounded cursor-pointer shrink-0"
+                />
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <h4 class="text-sm font-bold text-white leading-snug">${m.title}</h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${scoreColor} shrink-0">
+                      ${m.score} Viral
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs text-zinc-400 font-mono mb-2.5">
+                    <span>${m.start} – ${m.end}</span>
+                    <span>•</span>
+                    <span>${m.dur}s</span>
+                    ${isActive ? '<span class="ml-auto font-sans text-[11px] font-semibold text-violet-400">Previewing ●</span>' : ''}
+                  </div>
+                  <textarea
+                    rows="2"
+                    onclick="event.stopPropagation()"
+                    oninput="updateMomentTranscript('${m.id}', this.value)"
+                    class="w-full p-2.5 rounded-xl bg-obsidian/80 border border-borderSubtle focus:border-violet-500 text-xs text-zinc-300 leading-relaxed focus:outline-none resize-none"
+                  >${m.transcript}</textarea>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectActiveMoment(id) {
+      state.activeMomentId = id;
+      state.preview.progress = 0;
+      document.getElementById('preview-scrubber').value = 0;
+      renderMomentsList();
+      updateCaptionFrame();
+    }
+
+    function toggleMomentSelection(id) {
+      const m = state.video.moments.find((x) => x.id === id);
+      if (m) {
+        m.selected = !m.selected;
+        updatePickedFooter();
+      }
+    }
+
+    function updateMomentTranscript(id, text) {
+      const m = state.video.moments.find((x) => x.id === id);
+      if (m) {
+        m.transcript = text;
+        if (state.activeMomentId === id) updateCaptionFrame();
+      }
+    }
+
+    function updatePickedFooter() {
+      if (!state.video) return;
+      const count = state.video.moments.filter((m) => m.selected).length;
+      document.getElementById('picked-count-badge').textContent = count;
+      document.getElementById('picked-count-text').textContent = `${count} ${count === 1 ? 'moment' : 'moments'}`;
+      document.getElementById('render-btn').disabled = count === 0;
+      const tpl = TEMPLATES.find((t) => t.id === state.style.template);
+      document.getElementById('footer-template-name').textContent = tpl ? tpl.name : 'Hormozi Bold';
+    }
+
+    // ---------- ADD CUSTOM MOMENT ----------
+    function openCustomMomentModal() {
+      document.getElementById('custom-moment-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCustomMomentModal() {
+      document.getElementById('custom-moment-modal').classList.add('hidden');
+    }
+    function saveCustomMoment(e) {
+      e.preventDefault();
+      const title = document.getElementById('custom-title').value.trim();
+      const start = document.getElementById('custom-start').value.trim();
+      const end = document.getElementById('custom-end').value.trim();
+      const transcript = document.getElementById('custom-transcript').value.trim();
+      const id = 'custom-' + Date.now();
+      state.video.moments.unshift({
+        id,
+        selected: true,
+        score: 92,
+        title,
+        start,
+        end,
+        dur: 45,
+        transcript,
+      });
+      state.activeMomentId = id;
+      closeCustomMomentModal();
+      renderMomentsList();
+      updatePickedFooter();
+      updateCaptionFrame();
+      showToast('Custom moment added');
+    }
+
+    // ---------- LIVE 9:16 PREVIEW & KARAOKE CAPTIONS ----------
+    function getProcessedTranscript(raw) {
+      if (!state.style.removeFillers) return raw;
+      return raw
+        .replace(/\b(um|uh|like|you know)\b,?/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function startPreviewLoop() {
+      stopPreviewLoop();
+      state.preview.playing = true;
+      updatePlayBtnIcon();
+      state.preview.intervalId = setInterval(() => {
+        if (!state.preview.playing) return;
+        state.preview.progress = (state.preview.progress + 1.5) % 100;
+        document.getElementById('preview-scrubber').value = state.preview.progress;
+        updateCaptionFrame();
+      }, 150);
+      updateCaptionFrame();
+    }
+
+    function stopPreviewLoop() {
+      if (state.preview.intervalId) {
+        clearInterval(state.preview.intervalId);
+        state.preview.intervalId = null;
+      }
+    }
+
+    function togglePreviewPlay() {
+      state.preview.playing = !state.preview.playing;
+      updatePlayBtnIcon();
+      const bg = document.getElementById('preview-visual-layer');
+      bg.classList.toggle('sim-video-bg-paused', !state.preview.playing);
+    }
+
+    function updatePlayBtnIcon() {
+      const btn = document.getElementById('preview-play-btn');
+      btn.innerHTML = state.preview.playing
+        ? '<i data-lucide="pause" class="w-4 h-4"></i>'
+        : '<i data-lucide="play" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    function scrubPreview(val) {
+      state.preview.progress = Number(val);
+      updateCaptionFrame();
+    }
+
+    function updateCaptionFrame() {
+      if (!state.video) return;
+      const m = state.video.moments.find((x) => x.id === state.activeMomentId) || state.video.moments[0];
+      if (!m) return;
+
+      const text = getProcessedTranscript(m.transcript);
+      const words = text.split(/\s+/).filter(Boolean);
+      const totalWords = Math.max(words.length, 1);
+      const activeIndex = Math.min(Math.floor((state.preview.progress / 100) * totalWords), totalWords - 1);
+
+      const windowStart = Math.floor(activeIndex / 4) * 4;
+      const windowWords = words.slice(windowStart, windowStart + 4);
+
+      const captionBox = document.getElementById('caption-box');
+      captionBox.innerHTML = windowWords
+        .map((w, i) => {
+          const isCurrent = windowStart + i === activeIndex;
+          return `<span class="inline-block mx-0.5 transition-transform duration-100 ${isCurrent ? 'scale-110' : 'text-white'}" style="${
+            isCurrent ? `color: ${state.style.color}` : ''
+          }">${w}</span>`;
+        })
+        .join(' ');
+
+      const curSec = Math.floor((state.preview.progress / 100) * m.dur);
+      document.getElementById('preview-time-display').textContent = `00:${String(curSec).padStart(2, '0')}`;
+      document.getElementById('preview-duration-label').textContent = `00:${String(m.dur).padStart(2, '0')}`;
+    }
+
+    // ---------- TEMPLATE & STYLE CONTROLS ----------
+    function renderStudioTemplateSelector() {
+      const container = document.getElementById('studio-template-selector');
+      if (!container) return;
+      container.innerHTML = TEMPLATES.map((t) => {
+        const active = state.style.template === t.id;
+        return `
+          <button onclick="updateStudioStyle('template', '${t.id}')" class="p-2.5 rounded-xl border text-left transition-all ${
+            active
+              ? 'bg-violet-600/20 border-violet-500 text-white'
+              : 'bg-obsidian border-borderSubtle text-zinc-400 hover:text-white hover:border-zinc-700'
+          }">
+            <div class="text-xs font-bold truncate">${t.name}</div>
+            <div class="text-[10px] opacity-70 truncate mt-0.5">Aa Bb Cc</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateStudioStyle(key, value) {
+      state.style[key] = value;
+      if (key === 'template') {
+        const tpl = TEMPLATES.find((t) => t.id === value);
+        if (tpl) state.style.color = tpl.accent;
+        renderStudioTemplateSelector();
+        updatePickedFooter();
+      }
+      applyStudioStyles();
+      updateCaptionFrame();
+    }
+
+    function applyStudioStyles() {
+      const frame = document.getElementById('vertical-frame');
+      if (!frame) return;
+      const captionBox = document.getElementById('caption-box');
+      const wrapper = document.getElementById('caption-overlay-wrapper');
+      const bottomPane = document.getElementById('layout-bottom-pane');
+      const bottomLabel = document.getElementById('bottom-pane-label');
+      const reframeBadge = document.getElementById('reframe-badge');
+
+      frame.classList.remove('aspect-[9/16]', 'aspect-square', 'aspect-[4/5]');
+      if (state.style.ratio === '9:16') frame.classList.add('aspect-[9/16]');
+      if (state.style.ratio === '1:1') frame.classList.add('aspect-square');
+      if (state.style.ratio === '4:5') frame.classList.add('aspect-[4/5]');
+      document.getElementById('preview-ratio-badge').textContent = state.style.ratio;
+
+      document.querySelectorAll('.ratio-btn').forEach((b) => {
+        const active = b.dataset.ratio === state.style.ratio;
+        b.className = `ratio-btn py-1 rounded-lg text-[11px] font-medium ${active ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}`;
+      });
+
+      const tpl = TEMPLATES.find((t) => t.id === state.style.template) || TEMPLATES[0];
+      captionBox.className = `text-center text-base leading-snug px-2 ${tpl.class}`;
+
+      wrapper.classList.remove('top-14', 'top-1/2', '-translate-y-1/2', 'bottom-14');
+      if (state.style.position === 'top') wrapper.classList.add('top-14');
+      if (state.style.position === 'middle') wrapper.classList.add('top-1/2', '-translate-y-1/2');
+      if (state.style.position === 'bottom') wrapper.classList.add('bottom-14');
+
+      document.querySelectorAll('.pos-btn').forEach((b) => {
+        const active = b.dataset.pos === state.style.position;
+        b.className = `pos-btn py-1 rounded-lg text-[11px] font-medium ${active ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}`;
+      });
+
+      if (state.style.layout === 'full') {
+        bottomPane.classList.add('hidden');
+      } else if (state.style.layout === 'dual') {
+        bottomPane.classList.remove('hidden');
+        bottomLabel.innerHTML = '<i data-lucide="users" class="w-4 h-4"></i> Speaker B (Active)';
+      } else {
+        bottomPane.classList.remove('hidden');
+        bottomLabel.innerHTML = '<i data-lucide="gamepad-2" class="w-4 h-4"></i> Satisfying Gameplay';
+      }
+
+      document.querySelectorAll('#color-swatches button').forEach((btn) => {
+        const active = btn.dataset.color === state.style.color;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-white', active);
+        btn.classList.toggle('ring-offset-2', active);
+        btn.classList.toggle('ring-offset-surface', active);
+      });
+
+      reframeBadge.classList.toggle('hidden', !state.style.reframe);
+      lucide.createIcons();
+    }
+
+    // ---------- RENDERING QUEUE & REAL SRT EXPORT ----------
+    function startRenderingQueue() {
+      if (!state.video) return;
+      const picked = state.video.moments.filter((m) => m.selected);
+      if (!picked.length) return;
+
+      const neededMins = Math.max(1, Math.ceil(picked.reduce((sum, m) => sum + (m.dur || 30), 0) / 60));
+      if (state.creditsMinutes < neededMins) {
+        showToast('Unlock 60 mins (1080p No-Watermark) for just ₹150 to export!');
+        openCheckoutModal('starter150');
+        return;
+      }
+
+      state.creditsMinutes = Math.max(0, state.creditsMinutes - neededMins);
+      updateCreditsUI();
+      persistWorkspace();
+
+      document.getElementById('render-modal').classList.remove('hidden');
+      document.getElementById('render-modal-footer').classList.add('hidden');
+      document.getElementById('render-modal-title').textContent = `Rendering ${picked.length} Vertical Clips...`;
+      document.getElementById('render-modal-subtitle').textContent = 'Applying auto-reframe and burning karaoke captions';
+
+      const list = document.getElementById('render-queue-list');
+      list.innerHTML = picked
+        .map(
+          (m) => `
+        <div id="rq-${m.id}" class="p-3.5 rounded-xl bg-obsidian border border-borderSubtle space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white truncate">${m.title}</span>
+            <span class="rq-status text-[11px] font-mono text-violet-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div class="rq-bar h-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div class="rq-actions hidden flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="downloadSRT('${m.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-400"></i> Download SRT Captions
+            </button>
+            <button onclick="downloadMockClip('${m.id}')" class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-[11px] font-semibold text-white flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export HD Clip
+            </button>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+      lucide.createIcons();
+
+      let pct = 0;
+      const timer = setInterval(() => {
+        pct += 10;
+        picked.forEach((m, idx) => {
+          const itemPct = Math.min(100, Math.max(0, pct - idx * 12));
+          const row = document.getElementById(`rq-${m.id}`);
+          if (!row) return;
+          row.querySelector('.rq-bar').style.width = `${itemPct}%`;
+          row.querySelector('.rq-status').textContent = itemPct >= 100 ? 'Ready ✓' : `${itemPct}%`;
+          if (itemPct >= 100) {
+            row.querySelector('.rq-status').classList.replace('text-violet-400', 'text-emerald-400');
+            row.querySelector('.rq-actions').classList.remove('hidden');
+          }
+        });
+
+        if (pct >= 100 + picked.length * 12) {
+          clearInterval(timer);
+          document.getElementById('render-modal-title').textContent = 'All Clips Ready!';
+          document.getElementById('render-modal-subtitle').textContent = 'Download your vertical clips and SRT captions below.';
+          document.getElementById('render-modal-footer').classList.remove('hidden');
+          saveRenderedToMyClips(picked);
+          lucide.createIcons();
+        }
+      }, 140);
+    }
+
+    function closeRenderModal() {
+      document.getElementById('render-modal').classList.add('hidden');
+    }
+
+    function saveRenderedToMyClips(picked) {
+      const tpl = TEMPLATES.find((t) => t.id === state.style.template)?.name || 'Hormozi Bold';
+      picked.forEach((m) => {
+        const exists = state.myClips.some((c) => c.id === m.id && c.sourceTitle === state.video.title);
+        if (!exists) {
+          const newClip = {
+            ...JSON.parse(JSON.stringify(m)),
+            clipDocId: `${m.id}_${Date.now()}`,
+            sourceTitle: state.video.title,
+            templateName: tpl,
+            ratio: state.style.ratio,
+            createdAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+            createdAtMs: Date.now(),
+          };
+          state.myClips.unshift(newClip);
+        }
+      });
+      updateMyClipsBadge();
+      persistWorkspace();
+    }
+
+    function updateMyClipsBadge() {
+      document.getElementById('myclips-badge').textContent = state.myClips.length;
+      document.getElementById('myclips-badge-mobile').textContent = state.myClips.length;
+    }
+
+    function renderMyClips() {
+      const grid = document.getElementById('myclips-grid');
+      if (!grid) return;
+      if (!state.myClips.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-12 rounded-2xl bg-surface border border-borderSubtle text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-violet-600/15 border border-violet-500/30 flex items-center justify-center mx-auto text-violet-400">
+              <i data-lucide="film" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">No rendered clips yet</h3>
+            <p class="text-xs text-zinc-400 max-w-sm mx-auto">Pick a sample video or paste a YouTube link in Create Clips to generate your first viral vertical clip.</p>
+            <button onclick="switchTab('create')" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-xs font-semibold text-white">Go to Studio</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = state.myClips
+        .map(
+          (clip, idx) => `
+          <div class="p-4 rounded-2xl bg-surface border border-borderSubtle flex flex-col gap-3">
+            <div class="w-full aspect-video rounded-xl sim-video-bg p-3 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-bold text-emerald-400">${clip.score} Viral</span>
+                <span class="px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-mono text-zinc-200">${clip.ratio || '9:16'} • ${clip.dur}s</span>
+              </div>
+              <p class="text-xs font-bold text-white line-clamp-2 drop-shadow">${clip.title}</p>
+            </div>
+            <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+              <span class="truncate">${clip.templateName || 'Hormozi Bold'}</span>
+              <span class="shrink-0">${clip.createdAt || 'Just now'}</span>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="downloadSRT('${clip.id}')" class="flex-1 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-emerald-400"></i> SRT
+              </button>
+              <button onclick="downloadMockClip('${clip.id}')" class="flex-1 py-2 rounded-xl bg-accent hover:bg-accentHover text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+              </button>
+              <button onclick="deleteMyClip(${idx})" class="p-2 rounded-xl bg-obsidian hover:bg-rose-500/20 border border-borderSubtle text-zinc-400 hover:text-rose-400" title="Remove">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+      lucide.createIcons();
+    }
+
+    function deleteMyClip(idx) {
+      state.myClips.splice(idx, 1);
+      updateMyClipsBadge();
+      renderMyClips();
+      persistWorkspace();
+      showToast('Clip removed');
+    }
+
+    function findClipById(id) {
+      return (
+        state.myClips.find((c) => c.id === id) ||
+        (state.video && state.video.moments.find((m) => m.id === id))
+      );
+    }
+
+    function downloadSRT(id) {
+      const clip = findClipById(id);
+      if (!clip) return;
+      const text = getProcessedTranscript(clip.transcript);
+      const words = text.split(/\s+/).filter(Boolean);
+      const chunkSize = 5;
+      const chunks = [];
+      for (let i = 0; i < words.length; i += chunkSize) {
+        chunks.push(words.slice(i, i + chunkSize).join(' '));
+      }
+      const secPerChunk = Math.max(1.5, clip.dur / Math.max(chunks.length, 1));
+      const fmtTime = (s) => {
+        const hrs = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const secs = String(Math.floor(s % 60)).padStart(2, '0');
+        const ms = String(Math.floor((s % 1) * 1000)).padStart(3, '0');
+        return `${hrs}:${mins}:${secs},${ms}`;
+      };
+
+      let srt = '';
+      chunks.forEach((line, idx) => {
+        const startS = idx * secPerChunk;
+        const endS = (idx + 1) * secPerChunk;
+        srt += `${idx + 1}\n${fmtTime(startS)} --> ${fmtTime(endS)}\n${line}\n\n`;
+      });
+
+      const blob = new Blob([srt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${clip.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.srt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded real .SRT caption file');
+    }
+
+    function downloadMockClip(id) {
+      const clip = findClipById(id);
+      if (!clip) return;
+      const config = {
+        app: 'ReelMint',
+        title: clip.title,
+        source: clip.sourceTitle || (state.video ? state.video.title : 'ReelMint Studio'),
+        start: clip.start,
+        end: clip.end,
+        durationSeconds: clip.dur,
+        aspectRatio: clip.ratio || state.style.ratio,
+        captionTemplate: clip.templateName || state.style.template,
+        highlightColor: state.style.color,
+        autoReframe: state.style.reframe,
+        transcript: getProcessedTranscript(clip.transcript),
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${clip.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-reelmint-hd.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported HD clip package');
+    }
+
+    // ---------- PRICING, CREDITS & INR CHECKOUT ----------
+    function updateCreditsUI() {
+      const headerCredits = document.getElementById('header-credits-label');
+      const headerPlan = document.getElementById('header-plan-label');
+      const billingPlan = document.getElementById('billing-current-plan');
+      const billingCredits = document.getElementById('billing-current-credits');
+
+      if (headerCredits) {
+        headerCredits.textContent = state.creditsMinutes > 0 ? `${state.creditsMinutes} mins left` : '0 mins · ₹150';
+      }
+      if (headerPlan) {
+        headerPlan.textContent = state.creditsMinutes > 0 ? 'Add Credits' : '60 Mins · ₹150';
+      }
+      if (billingPlan) billingPlan.textContent = state.currentPlan;
+      if (billingCredits) billingCredits.textContent = `${state.creditsMinutes} mins`;
+    }
+
+    function setBillingCycle(cycle) {
+      state.billingCycle = cycle;
+      document.querySelectorAll('.billing-toggle-btn').forEach((btn) => {
+        const active = btn.dataset.cycle === cycle;
+        if (active) {
+          btn.classList.add('bg-zinc-800', 'text-white');
+          btn.classList.remove('text-zinc-400');
+        } else {
+          btn.classList.remove('bg-zinc-800', 'text-white');
+          btn.classList.add('text-zinc-400');
+        }
+      });
+
+      const isYearly = cycle === 'yearly';
+      document.querySelectorAll('.price-creator').forEach((el) => {
+        el.textContent = isYearly ? '₹1,199' : '₹1,499';
+      });
+      document.querySelectorAll('.sub-creator').forEach((el) => {
+        el.textContent = isYearly ? 'Billed ₹14,388 yearly (Save ₹3,600)' : 'Billed monthly';
+      });
+      document.querySelectorAll('.price-pro').forEach((el) => {
+        el.textContent = isYearly ? '₹3,199' : '₹3,999';
+      });
+      document.querySelectorAll('.sub-pro').forEach((el) => {
+        el.textContent = isYearly ? 'Billed ₹38,388 yearly (Save ₹9,600)' : 'Billed monthly';
+      });
+    }
+
+    function openUpgradeModal() {
+      document.getElementById('upgrade-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeUpgradeModal() {
+      document.getElementById('upgrade-modal').classList.add('hidden');
+    }
+
+    function openCheckoutModal(planKey) {
+      const item = INR_PLANS[planKey] || INR_PLANS.starter150;
+      state.appliedPromo = null;
+      state.checkoutItem = { item };
+
+      // Reset modal steps
+      document.getElementById('co-step-form').classList.remove('hidden');
+      document.getElementById('co-step-processing').classList.add('hidden');
+      document.getElementById('co-step-success').classList.add('hidden');
+      document.getElementById('co-error-box').classList.add('hidden');
+      document.getElementById('co-promo-input').value = '';
+      document.getElementById('co-promo-msg').classList.add('hidden');
+
+      selectPaymentMethod('UPI');
+      recalculateCheckoutTotals();
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function recalculateCheckoutTotals() {
+      if (!state.checkoutItem) return;
+      const { item } = state.checkoutItem;
+
+      let basePrice = 0;
+      let billingLabel = '';
+      if (item.type === 'subscription') {
+        if (state.billingCycle === 'yearly') {
+          basePrice = item.yearlyPrice;
+          billingLabel = `Billed yearly (${formatINR(item.yearlyMonthlyEq)}/mo)`;
+        } else {
+          basePrice = item.monthlyPrice;
+          billingLabel = 'Billed monthly';
+        }
+      } else {
+        basePrice = item.price;
+        billingLabel = item.billingText;
+      }
+
+      const discountPercent = state.appliedPromo ? state.appliedPromo.percent : 0;
+      const discountAmt = Math.round((basePrice * discountPercent) / 100);
+      const afterDiscount = Math.max(0, basePrice - discountAmt);
+
+      let subtotal, gst, total;
+      if (item.gstInclusive) {
+        total = afterDiscount;
+        subtotal = Math.round(total / 1.18);
+        gst = total - subtotal;
+      } else {
+        subtotal = afterDiscount;
+        gst = Math.round(subtotal * 0.18);
+        total = subtotal + gst;
+      }
+
+      state.checkoutItem = {
+        item,
+        baseSubtotal: basePrice,
+        discountAmt,
+        subtotal,
+        gst,
+        total,
+        billingLabel,
+      };
+
+      document.getElementById('co-plan-name').textContent = item.name;
+      document.getElementById('co-billing-label').textContent = billingLabel;
+      document.getElementById('co-subtotal').textContent = formatINR(item.gstInclusive ? subtotal : basePrice);
+      document.getElementById('co-gst-label').textContent = item.gstInclusive ? 'GST (18% Included)' : 'GST (18%)';
+      document.getElementById('co-gst').textContent = formatINR(gst);
+      document.getElementById('co-total').textContent = formatINR(total);
+
+      const discRow = document.getElementById('co-discount-row');
+      if (discountAmt > 0 && state.appliedPromo) {
+        discRow.classList.remove('hidden');
+        document.getElementById('co-discount-label').textContent = `Promo (${state.appliedPromo.code} • ${state.appliedPromo.percent}% OFF)`;
+        document.getElementById('co-discount-amt').textContent = `-${formatINR(discountAmt)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      updateCheckoutButtonLabel();
+    }
+
+    function updateCheckoutButtonLabel() {
+      if (!state.checkoutItem) return;
+      const btn = document.getElementById('co-confirm-btn');
+      if (btn) {
+        btn.textContent = `Pay ${formatINR(state.checkoutItem.total)} via ${state.selectedPaymentMethod}`;
+      }
+    }
+
+    function applyPromoCode() {
+      const code = document.getElementById('co-promo-input').value.trim().toUpperCase();
+      const msg = document.getElementById('co-promo-msg');
+      msg.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+
+      if (PROMO_CODES[code]) {
+        state.appliedPromo = { code, ...PROMO_CODES[code] };
+        msg.textContent = `Applied ${code}: ${PROMO_CODES[code].label}`;
+        msg.classList.add('text-emerald-400');
+        recalculateCheckoutTotals();
+      } else {
+        state.appliedPromo = null;
+        msg.textContent = 'Invalid code. Try MINT20 or INDIA10.';
+        msg.classList.add('text-rose-400');
+        recalculateCheckoutTotals();
+      }
+    }
+
+    function selectPaymentMethod(method) {
+      state.selectedPaymentMethod = method;
+      document.querySelectorAll('.pm-pill').forEach((btn) => {
+        const active = btn.dataset.pm === method;
+        btn.className = active
+          ? 'pm-pill py-2.5 px-2 rounded-xl border border-violet-500 bg-violet-600/20 text-xs font-semibold text-white flex flex-col items-center gap-1 transition-all'
+          : 'pm-pill py-2.5 px-2 rounded-xl border border-borderSubtle bg-obsidian text-xs font-semibold text-zinc-400 hover:text-white flex flex-col items-center gap-1 transition-all';
+      });
+
+      document.getElementById('pm-panel-upi').classList.toggle('hidden', method !== 'UPI');
+      document.getElementById('pm-panel-card').classList.toggle('hidden', method !== 'Credit/Debit Card');
+      document.getElementById('pm-panel-netbanking').classList.toggle('hidden', method !== 'NetBanking');
+      document.getElementById('co-error-box').classList.add('hidden');
+      updateCheckoutButtonLabel();
+      lucide.createIcons();
+    }
+
+    function appendUpiSuffix(suffix) {
+      const input = document.getElementById('co-upi-input');
+      const base = input.value.split('@')[0].trim() || 'creator';
+      input.value = base + suffix;
+      verifyUpiId();
+    }
+
+    function verifyUpiId() {
+      const val = document.getElementById('co-upi-input').value.trim();
+      const status = document.getElementById('co-upi-status');
+      status.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+      if (/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(val)) {
+        status.textContent = `✓ Verified VPA: ${val}`;
+        status.classList.add('text-emerald-400');
+      } else {
+        status.textContent = 'Enter a valid UPI ID (e.g., name@okhdfcbank) or scan QR above.';
+        status.classList.add('text-rose-400');
+      }
+    }
+
+    function formatCardNumber(input) {
+      let digits = input.value.replace(/\D/g, '').substring(0, 16);
+      input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+      const brand = document.getElementById('co-card-brand');
+      if (digits.startsWith('4')) brand.textContent = 'Visa';
+      else if (/^5[1-5]/.test(digits)) brand.textContent = 'Mastercard';
+      else if (/^(60|65|81|82)/.test(digits)) brand.textContent = 'RuPay';
+      else brand.textContent = 'Visa / Mastercard / RuPay';
+    }
+
+    function formatCardExpiry(input) {
+      let digits = input.value.replace(/\D/g, '').substring(0, 4);
+      if (digits.length >= 3) {
+        input.value = digits.substring(0, 2) + '/' + digits.substring(2);
+      } else {
+        input.value = digits;
+      }
+    }
+
+    function selectBank(bankName) {
+      state.selectedBank = bankName;
+      document.getElementById('co-bank-select').value = bankName;
+      document.querySelectorAll('.bank-pill').forEach((btn) => {
+        const active = btn.dataset.bank === bankName;
+        btn.className = active
+          ? 'bank-pill py-2 px-2 rounded-xl border border-violet-500 bg-violet-600/20 text-[11px] font-semibold text-white transition-all'
+          : 'bank-pill py-2 px-2 rounded-xl border border-borderSubtle bg-surface text-[11px] font-semibold text-zinc-300 hover:text-white transition-all';
+      });
+    }
+
+    function toggleGstinFields(checked) {
+      document.getElementById('co-gstin-fields').classList.toggle('hidden', !checked);
+    }
+
+    function confirmINRCheckout() {
+      if (!state.checkoutItem) return;
+      const errBox = document.getElementById('co-error-box');
+      errBox.classList.add('hidden');
+
+      let methodDetail = state.selectedPaymentMethod;
+      if (state.selectedPaymentMethod === 'UPI') {
+        const upi = document.getElementById('co-upi-input').value.trim();
+        methodDetail = upi ? `UPI (${upi})` : 'UPI QR Scan';
+      } else if (state.selectedPaymentMethod === 'Credit/Debit Card') {
+        const num = document.getElementById('co-card-number').value.replace(/\s/g, '');
+        const exp = document.getElementById('co-card-expiry').value.trim();
+        const cvv = document.getElementById('co-card-cvv').value.trim();
+        if (num.length < 12 || exp.length < 4 || cvv.length < 3) {
+          errBox.textContent = 'Please enter valid card number, expiry (MM/YY), and CVV.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        methodDetail = `Card •••• ${num.slice(-4)}`;
+      } else if (state.selectedPaymentMethod === 'NetBanking') {
+        methodDetail = `NetBanking (${state.selectedBank})`;
+      }
+
+      // Show animated processing step
+      document.getElementById('co-step-form').classList.add('hidden');
+      document.getElementById('co-step-processing').classList.remove('hidden');
+      const procBar = document.getElementById('co-proc-bar');
+      const procTitle = document.getElementById('co-proc-title');
+      const procSub = document.getElementById('co-proc-sub');
+      procBar.style.width = '25%';
+      procTitle.textContent = 'Authorizing INR Payment...';
+      procSub.textContent = `Verifying ${methodDetail}`;
+      lucide.createIcons();
+
+      setTimeout(() => {
+        procBar.style.width = '70%';
+        procTitle.textContent = 'Confirming with Bank...';
+      }, 550);
+
+      setTimeout(() => {
+        procBar.style.width = '100%';
+        completePaymentTransaction(methodDetail);
+      }, 1150);
+    }
+
+    function completePaymentTransaction(methodDetail, externalTxId) {
+      const { item, baseSubtotal, discountAmt, subtotal, gst, total, billingLabel } = state.checkoutItem;
+      const txId = externalTxId || ('pay_RM' + Math.random().toString(36).substring(2, 10).toUpperCase());
+      const gstinEnabled = document.getElementById('co-gstin-toggle').checked;
+      const companyName = gstinEnabled ? document.getElementById('co-company-name').value.trim() : '';
+      const gstin = gstinEnabled ? document.getElementById('co-gstin-input').value.trim().toUpperCase() : '';
+
+      // Update plan & credits
+      if (item.planLabel) {
+        state.currentPlan = item.planLabel;
+      }
+      state.creditsMinutes += item.minutes;
+      state.lastTransactionId = txId;
+
+      const txRecord = {
+        id: txId,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        itemName: item.name,
+        billingLabel,
+        method: methodDetail,
+        subtotal,
+        discountAmt,
+        gst,
+        total,
+        minutesAdded: item.minutes,
+        companyName,
+        gstin,
+      };
+      state.paymentHistory.unshift(txRecord);
+
+      updateCreditsUI();
+      renderPaymentHistory();
+      persistWorkspace();
+
+      // Switch to success state
+      document.getElementById('co-step-processing').classList.add('hidden');
+      document.getElementById('co-step-success').classList.remove('hidden');
+      document.getElementById('co-success-txid').textContent = txId;
+      document.getElementById('co-success-item').textContent = item.name;
+      document.getElementById('co-success-method').textContent = methodDetail;
+      document.getElementById('co-success-amount').textContent = formatINR(total);
+      document.getElementById('co-success-sub').textContent = `+${item.minutes} processing minutes added to your studio balance.`;
+      lucide.createIcons();
+      showToast(`Payment successful! +${item.minutes} mins unlocked`);
+    }
+
+    function renderPaymentHistory() {
+      const container = document.getElementById('payment-history-container');
+      if (!container) return;
+      if (!state.paymentHistory.length) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-xs text-zinc-500">
+            No transactions yet. Unlock the ₹150 Starter Creator Pass to get 60 processing minutes and a GST invoice.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-borderSubtle text-zinc-400">
+                <th class="py-2.5 pr-4 font-semibold">Date</th>
+                <th class="py-2.5 pr-4 font-semibold">Transaction ID</th>
+                <th class="py-2.5 pr-4 font-semibold">Item</th>
+                <th class="py-2.5 pr-4 font-semibold">Method</th>
+                <th class="py-2.5 pr-4 font-semibold">Amount</th>
+                <th class="py-2.5 text-right font-semibold">Invoice</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderSubtle/60">
+              ${state.paymentHistory
+                .map(
+                  (tx) => `
+                <tr>
+                  <td class="py-3 pr-4 text-zinc-300 whitespace-nowrap">${tx.date}</td>
+                  <td class="py-3 pr-4 font-mono text-zinc-400 whitespace-nowrap">${tx.id}</td>
+                  <td class="py-3 pr-4 font-medium text-white">${tx.itemName}</td>
+                  <td class="py-3 pr-4 text-zinc-300 whitespace-nowrap">${tx.method}</td>
+                  <td class="py-3 pr-4 font-bold text-emerald-400 whitespace-nowrap">${formatINR(tx.total)}</td>
+                  <td class="py-3 text-right">
+                    <button onclick="downloadReceipt('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200 inline-flex items-center gap-1">
+                      <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i> Receipt
+                    </button>
+                  </td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function downloadReceipt(txId) {
+      const tx = state.paymentHistory.find((t) => t.id === txId);
+      if (!tx) return;
+      const lines = [
+        '============================================',
+        '           REELMINT TAX INVOICE             ',
+        '============================================',
+        `Transaction ID : ${tx.id}`,
+        `Date           : ${tx.date}`,
+        `Customer       : ${state.user ? state.user.email : 'creator@reelmint.in'}`,
+        tx.companyName ? `Company        : ${tx.companyName}` : '',
+        tx.gstin ? `GSTIN          : ${tx.gstin}` : '',
+        '--------------------------------------------',
+        `Item           : ${tx.itemName}`,
+        `Credits Added  : +${tx.minutesAdded} minutes`,
+        `Payment Method : ${tx.method}`,
+        '--------------------------------------------',
+        `Subtotal       : ${formatINR(tx.subtotal)}`,
+        tx.discountAmt > 0 ? `Discount       : -${formatINR(tx.discountAmt)}` : '',
+        `GST (18%)      : ${formatINR(tx.gst)}`,
+        `TOTAL PAID     : ${formatINR(tx.total)}`,
+        '============================================',
+        'Thank you for creating with ReelMint!',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ReelMint-Receipt-${tx.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded GST receipt');
+    }
+  </script>
+</body>
+</html>
