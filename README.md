@@ -1,67 +1,157 @@
-# 🎬 ReelMint — AI Viral Clip Studio
+# ReelMint
 
-Turn long YouTube videos into viral vertical clips for **Instagram Reels, YouTube Shorts, and TikTok**—complete with live karaoke captions, active-speaker framing, real `.srt` subtitle export, and creator-friendly **INR (₹)** pricing.
+**Created by:** G Arun  
+**Purpose:** Demo / demonstration project only
 
-> **Live Demo:** `https://<your-github-username>.github.io/reelmint-demo/` *(replace with your GitHub Pages link)*
+> This project is provided for demonstration purposes only. It is not a production-ready video editing, AI processing, authentication, or payment service.
 
----
+ReelMint is a browser-based prototype for turning long-form YouTube
+content into short-form vertical clips. It presents an AI-assisted
+clipping workflow with editable moments, caption styles, layout
+controls, clip management, and INR pricing/checkout screens.
 
-## ✨ Key Features
+> **Project status:** This repository currently contains a single-page
+> front-end prototype (`create_viral_clips_reelmint.html`). Video
+> analysis, rendering, authentication, and payment flows are simulated
+> in the browser. A production backend and integrations are not
+> included.
 
-* **YouTube URL & Instant Sample Videos:** Paste any YouTube link (with real embedded playback) or test immediately with built-in sample podcasts and interviews.
-* **AI Viral Hook Detection:** Automatically surfaces top-scoring moments with timestamps, viral scores, and editable transcripts.
-* **Live 9:16 Vertical Studio Preview:** Real-time karaoke-style word highlighting with customizable aspect ratios (`9:16`, `1:1`, `4:5`), caption placement, highlight colors, layout splits, and one-click filler-word removal (`um`, `uh`, `like`).
-* **5 Creator Caption Templates:** *Hormozi Bold*, *Clean Minimal*, *Neon Pop*, *Podcast Split*, and *Cinematic*.
-* **Real `.SRT` Caption Export:** Generate and download properly formatted `.srt` subtitle files directly from your edited transcripts.
-* **Indian Rupee (INR) Pricing & Checkout Flow:**
-  * **Starter Creator Pass:** ₹150 flat (GST inclusive) for **60 processing minutes** (~20 viral Reels, 1080p HD, no watermark, credits never expire).
-  * Monthly/Yearly plans (`Creator` & `Pro Studio`) plus pay-as-you-go credit top-ups.
-  * Interactive **UPI / QR**, **Credit/Debit Card**, and **NetBanking** checkout with promo codes (`MINT20`, `INDIA10`), optional business GSTIN, and downloadable GST receipts.
-* **Zero Build Step:** Built as a single self-contained `index.html` file with automatic browser `localStorage` persistence for credits, clips, and payment history.
+## Features
 
----
+-   **YouTube link entry:** Accepts common YouTube URL formats,
+    including `youtube.com`, `youtu.be`, and Shorts links.
+-   **Sample projects:** Load built-in sample videos to explore the
+    studio without providing a video.
+-   **Clip discovery interface:** Shows suggested moments with editable
+    titles and transcripts.
+-   **Clip editor controls:**
+    -   Vertical (9:16), square (1:1), and portrait (4:5) aspect ratios
+    -   Caption templates: Hormozi Bold, Minimal, Neon, Podcast, and
+        Cinematic
+    -   Caption position and highlight color
+    -   Full vertical, dual-speaker split, and split-plus-gameplay
+        layouts
+    -   Auto-reframe and filler-word removal controls
+-   **Clip library:** Save, review, and delete rendered-clip entries in
+    **My Clips**.
+-   **Caption export:** Download subtitle text in SRT format.
+-   **Pricing UI:** Free preview, Creator and Pro Studio subscriptions,
+    and one-time credit packs.
+-   **Checkout UI:** UPI, card, and net-banking screens, promo-code
+    field, and receipt download interface.
+-   **Local workspace persistence:** Stores the prototype's workspace
+    state in browser `localStorage`.
 
-## 🚀 Quick Start (Host on GitHub Pages)
+## Project structure
 
-1. Rename `clipsyou.html` to **`index.html`** and place it in the root of this repository alongside this `README.md`.
-2. Push both files to your GitHub repository (`main` branch).
-3. Go to **Settings → Pages**.
-4. Under **Build and deployment → Branch**, select **`main`** and **`/ (root)`**, then click **Save**.
-5. Your live customer demo will be online within a minute at:
-   ```
-   https://<your-github-username>.github.io/<repository-name>/
-   ```
-
----
-
-## 💻 Run Locally
-
-No dependencies or build tools required:
-
-```bash
-git clone https://github.com/<your-github-username>/<repository-name>.git
-cd <repository-name>
+``` text
+.
+└── create_viral_clips_reelmint.html   # Complete single-page application
 ```
 
-Double-click `index.html` (or serve with any static server like `npx serve .`) to open **ReelMint** in your browser.
+## Run locally
 
----
+No build step or package installation is required.
 
-## 🎯 Customer Demo Tips
+1.  Download or clone the project files.
+2.  Open `create_viral_clips_reelmint.html` in a modern browser.
 
-* **Fresh Pitch Every Time:** Open your live link in an **Incognito / Private window** so new prospects see the clean `0 mins · ₹150` onboarding experience.
-* **Promo Codes to Demo:** Try `MINT20` (20% off) or `INDIA10` (10% off) during checkout.
-* **Interactive Transcript Editing:** Edit any word in a moment's transcript box to show the 9:16 karaoke preview updating live.
+For a local HTTP server (optional), run this command from the project
+directory:
 
----
+``` bash
+python3 -m http.server 8000
+```
 
-## 🛠️ Tech Stack
+Then open:
 
-* **Frontend:** HTML5, Tailwind CSS (CDN), Vanilla JavaScript, Lucide Icons
-* **Persistence:** Browser `localStorage` (ready to connect to Supabase/Firebase + Razorpay backend for production)
+``` text
+http://localhost:8000/create_viral_clips_reelmint.html
+```
 
----
+An internet connection is required for the externally hosted Tailwind
+CSS, Inter font, and Lucide icon assets to load.
 
-## 📄 License
+## How to explore the prototype
 
-This project is intended for product demonstration and commercial development by **ReelMint**.
+1.  Open the page and choose one of the sample videos, or paste a
+    YouTube URL.
+2.  Wait for the simulated analysis sequence to finish.
+3.  Select suggested moments and edit their titles or transcript text.
+4.  Choose a caption template, aspect ratio, caption position, highlight
+    color, and layout.
+5.  Adjust the auto-reframe and filler-word options.
+6.  Start the simulated render flow.
+7.  Visit **My Clips** to review saved entries and export SRT captions
+    or the prototype's clip configuration.
+
+## Important implementation notes
+
+The current HTML is a **front-end demonstration**, not a complete
+video-processing service:
+
+-   Submitting a valid YouTube URL extracts its video ID, but does not
+    download or analyze the actual YouTube video. The interface uses
+    built-in sample moment data.
+-   The analysis and render progress indicators are timed browser
+    animations; they do not run AI inference or encode video.
+-   The "Export HD Clip" action downloads a JSON clip configuration, not
+    an MP4 video.
+-   SRT files are generated from the available sample/editable
+    transcript. Their timing is estimated across text chunks rather than
+    derived from word-level speech timestamps.
+-   Sign-in is a mock email-based UI flow. It does not authenticate an
+    account or verify an email address.
+-   Checkout is simulated in the browser. It does not contact a payment
+    gateway, charge a payment method, or verify a UPI transaction. The
+    success screen and transaction reference are demo behavior.
+-   Workspace data is stored in the current browser's `localStorage`; it
+    is not synchronized to a cloud account or shared between devices.
+-   Pricing and promotional amounts are values displayed by this
+    prototype and should be reviewed before any real commercial launch.
+
+Do not enter real payment-card details or sensitive personal information
+into this demo.
+
+## External front-end assets
+
+The page loads these assets from CDNs:
+
+-   [Tailwind CSS](https://tailwindcss.com/) --- utility styling
+-   [Inter](https://fonts.google.com/specimen/Inter) --- typography
+-   [Lucide](https://lucide.dev/) --- interface icons
+
+## Production work still required
+
+To turn the prototype into a working service, the following components
+need to be implemented and securely integrated:
+
+1.  **Backend/API:** user accounts, authorization, project storage, job
+    orchestration, and usage tracking.
+2.  **Video ingestion:** validate source URLs, handle permitted media
+    ingestion, and manage source availability and rights.
+3.  **Transcription:** speech-to-text with word-level timestamps and
+    speaker diarization.
+4.  **Moment detection:** scoring and ranking candidate hooks using
+    configurable retention/engagement signals.
+5.  **Video rendering:** crop/reframe, speaker tracking, caption
+    burn-in, audio handling, and MP4 encoding.
+6.  **Storage and delivery:** secure media storage, job status,
+    downloads, retention policies, and cleanup.
+7.  **Authentication:** replace mock sign-in with a trusted identity
+    provider and server-side sessions.
+8.  **Payments:** integrate a compliant payment provider; verify payment
+    status server-side using signed webhooks before granting credits.
+9.  **Security and operations:** input validation, rate limiting,
+    secrets management, logging, monitoring, privacy controls, and
+    automated tests.
+
+## Browser support
+
+Use a recent version of Chrome, Edge, Firefox, or Safari. JavaScript and
+`localStorage` must be enabled.
+
+## License
+
+No license is specified in the supplied project file. Add a `LICENSE`
+file before distributing or accepting external contributions.
